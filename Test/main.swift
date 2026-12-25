@@ -1,0 +1,40 @@
+import Foundation
+var ko = 0
+func eq<T: Equatable>(_ a: T, _ b: T, _ n: String) { if a != b { ko += 1; print("KO \(n): \(a) != \(b)") } }
+let tmp = NSTemporaryDirectory() + "iu-\(getpid())"
+try! FileManager.default.createDirectory(atPath: tmp + "/Mac Logger.app", withIntermediateDirectories: true)
+Link.cartelleApp = [tmp]
+let app = tmp + "/Mac Logger.app"
+eq(Link.risolvi("Mac Logger"), .file(app), "nome")
+eq(Link.risolvi("mac logger"), .file(app), "minuscolo")
+eq(Link.risolvi("Mac Logger.app"), .file(app), "nome.app")
+eq(Link.risolvi(" '\(app)' "), .file(app), "virgolette")
+eq(Link.risolvi(app + "/"), .file(app), "barra finale")
+eq(Link.risolvi(app.replacingOccurrences(of: " ", with: "\\ ")), .file(app), "terminale")
+eq(Link.risolvi("file://" + app.replacingOccurrences(of: " ", with: "%20")), .file(app), "file url")
+eq(Link.risolvi("192.168.1.79:8123"), .web(URL(string: "http://192.168.1.79:8123")!), "rete locale")
+eq(Link.risolvi("homeassistant.local:8123/x"), .web(URL(string: "http://homeassistant.local:8123/x")!), "local")
+eq(Link.risolvi("www.qrz.com/db/IU6CWS"), .web(URL(string: "https://www.qrz.com/db/IU6CWS")!), "web")
+for t in ["", "  ", "pippo", "Non Esiste.app", "http://", "due parole.it"] { eq(Link.risolvi(t), .niente, "invalido \(t)") }
+eq(Link.nome(app), "Mac Logger", "nome app"); eq(Link.nome("https://www.qrz.com/x"), "qrz.com", "nome web")
+let f = URL(fileURLWithPath: tmp + "/d/p.json")
+let a = Archivio(file: f), x = Pulsante(name: "X", link: "/x", bundleID: nil), y = Pulsante(name: "Y", link: "/y", bundleID: "b")
+a.metti(x, da: 0, a: 0); a.metti(y, da: 11, a: 11); a.metti(x, da: 0, a: 11); a.metti(x, da: 12, a: 0)
+let b = Archivio(file: f)
+eq(b.slot.count, 12, "dodici"); eq(b.slot[0], y, "scambio"); eq(b.slot[11], x, "scambio2")
+b.togli(0); eq(Archivio(file: f).slot[0], nil, "togli")
+try! Data("{rotto".utf8).write(to: f); eq(Archivio(file: f).slot.compactMap { $0 }.count, 0, "rovinato")
+eq(FileManager.default.fileExists(atPath: tmp + "/d/p.rovinato.json"), true, "copia rovinato")
+try! Data("[{\"name\":\"V\",\"link\":\"/v\"},null,null,null,null,null,null,null,null,{\"name\":\"Z\",\"link\":\"/z\"}]".utf8).write(to: f)
+let v = Archivio(file: f)
+eq(v.slot.count, 12, "vecchio file da 10"); eq(v.slot[9]?.name, "Z", "vecchio M10"); eq(v.slot[11], nil, "nuovo M12")
+let fp = URL(fileURLWithPath: tmp + "/d/profilo.json")
+eq(Profilo.leggi(fp).nominativo, "IU6CWS", "profilo iniziale")
+let q = Profilo(pagina: ["lingua": "ro", "nominativo": " yo2lfn/p ", "nome": " Ion ", "qth": "Timișoara", "locatore": "kn05QR", "altitudine": "90"])
+eq(q.nominativo, "YO2LFN/P", "nominativo"); eq(q.locatore, "KN05qr", "locatore"); eq(q.nome, "Ion", "nome")
+try! q.salva(fp); eq(Profilo.leggi(fp), q, "salva e rileggi")
+let w = Profilo(pagina: ["lingua": "xx", "nominativo": "<b>", "locatore": "ZZ99", "altitudine": "alta"])
+eq(w.lingua, "en", "lingua"); eq(w.nominativo, "B", "ripulito"); eq(w.locatore, "", "loc"); eq(w.altitudine, "", "alt")
+try! Data("{\"nominativo\":\"I1ABC\"}".utf8).write(to: fp); eq(Profilo.leggi(fp).nominativo, "I1ABC", "parziale")
+try? FileManager.default.removeItem(atPath: tmp)
+print(ko == 0 ? "TUTTO OK" : "\(ko) errori"); exit(ko == 0 ? 0 : 1)

@@ -1,0 +1,361 @@
+import Cocoa
+import ServiceManagement
+import WebKit
+
+/// Vista web che accetta app trascinate dal Finder (la pagina da sola non vede i percorsi).
+final class VistaPannello: WKWebView {
+    var suTrascina: ((NSPoint) -> Void)?
+    var suRilascia: ((NSPoint, [URL]) -> Void)?
+
+    private func link(_ s: NSDraggingInfo) -> [URL] {
+        (s.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL]) ?? []
+    }
+    private func punto(_ s: NSDraggingInfo) -> NSPoint {
+        let p = convert(s.draggingLocation, from: nil)
+        return NSPoint(x: p.x, y: isFlipped ? p.y : bounds.height - p.y)
+    }
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { draggingUpdated(sender) }
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        if link(sender).isEmpty { return [] }
+        suTrascina?(punto(sender))
+        return sender.draggingSourceOperationMask.contains(.link) ? .link : .copy
+    }
+    override func draggingExited(_ sender: NSDraggingInfo?) { suTrascina?(NSPoint(x: -1, y: -1)) }
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool { !link(sender).isEmpty }
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let l = link(sender)
+        if l.isEmpty { return false }
+        suRilascia?(punto(sender), l)
+        return true
+    }
+    override func concludeDragOperation(_ sender: NSDraggingInfo?) {}
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate {
+    var finestra: NSWindow!
+    var web: VistaPannello!
+    let archivio: Archivio
+    var icone: [String: String] = [:]
+    var profilo: Profilo
+    let fileProfilo: URL
+
+    override init() {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        archivio = Archivio(file: base.appendingPathComponent("Avvio Stazione IU6CWS/pulsanti.json"))
+        fileProfilo = base.appendingPathComponent("Avvio Stazione IU6CWS/profilo.json")
+        profilo = Profilo.leggi(fileProfilo)
+        super.init()
+    }
+
+    /// Testo nella lingua scelta nel Setup.
+    func tr(_ it: String, _ en: String, _ ro: String) -> String {
+        switch profilo.lingua {
+        case "it": return it
+        case "ro": return ro
+        default: return en
+        }
+    }
+    var titolo: String { tr("Avvio Stazione", "Station Launcher", "Pornire Stație") + " " + profilo.nominativo }
+
+    // MARK: avvio
+
+    func applicationDidFinishLaunching(_ n: Notification) {
+        creaMenu()
+        let conf = WKWebViewConfiguration()
+        conf.userContentController.add(self, name: "iu")
+        let quadro = NSRect(x: 0, y: 0, width: 1200, height: 800)
+        web = VistaPannello(frame: quadro, configuration: conf)
+        web.navigationDelegate = self
+        web.registerForDraggedTypes([.fileURL, .URL])
+        web.suTrascina = { [weak self] p in self?.js("IU.hover(\(p.x),\(p.y))") }
+        web.suRilascia = { [weak self] p, u in
+            let l = u.map { x -> [String: String] in
+                let t = x.isFileURL ? x.path : x.absoluteString
+                return ["link": t, "name": Link.nome(t)]
+            }
+            self?.js("IU.drop(\(p.x),\(p.y),\(Self.json(l)))")
+        }
+
+        finestra = NSWindow(contentRect: quadro,
+                            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                            backing: .buffered, defer: false)
+        finestra.title = titolo
+        finestra.titlebarAppearsTransparent = true
+        finestra.appearance = NSAppearance(named: .darkAqua)
+        finestra.backgroundColor = NSColor(srgbRed: 0.16, green: 0.17, blue: 0.19, alpha: 1)
+        finestra.isReleasedWhenClosed = false
+        finestra.contentMinSize = NSSize(width: 720, height: 480)
+        finestra.contentView = web
+        finestra.center()
+        finestra.setFrameAutosaveName("Pannello12")
+        applicaPin()
+        finestra.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+
+        let pagina = Bundle.main.url(forResource: "index", withExtension: "html")!
+        web.loadFileURL(pagina, allowingReadAccessTo: pagina.deletingLastPathComponent())
+
+        let c = NSWorkspace.shared.notificationCenter
+        for nome in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            c.addObserver(self, selector: #selector(appCambiata), name: nome, object: nil)
+        }
+    }
+
+    @objc func appCambiata(_ n: Notification) { mandaStato() }
+    func applicationDidBecomeActive(_ n: Notification) { if web != nil { mandaStato() } }
+    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
+
+    // Il pannello non naviga mai: solo la sua pagina locale.
+    func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        decisionHandler(a.request.url?.lastPathComponent == "index.html" && a.request.url?.isFileURL == true ? .allow : .cancel)
+    }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
+
+    // MARK: messaggi dalla pagina
+
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        guard let o = m.body as? [String: Any], let cmd = o["cmd"] as? String else { return }
+        let i = (o["i"] as? NSNumber)?.intValue ?? -1
+        switch cmd {
+        case "ready": mandaStato()
+        case "launch": avvia(i, davanti: true)
+        case "launchAll":
+            for k in archivio.slot.indices where archivio.slot[k] != nil && !(aperta(archivio.slot[k]!)) {
+                avvia(k, davanti: false)
+            }
+        case "browse": scegli()
+        case "save":
+            let a = (o["to"] as? NSNumber)?.intValue ?? i
+            let link = (o["link"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let p = crea(link, nome: o["name"] as? String ?? "") else {
+                js("IU.saved(\(Self.json(["ok": false, "error": tr("Non trovo questa app. Controlla il link o premi Scegli app.", "I can't find this app. Check the link or press Choose app.", "Nu găsesc aplicația. Verifică linkul sau apasă Alege aplicația.")] as [String: Any])))")
+                return
+            }
+            archivio.metti(p, da: i, a: a)
+            mandaStato()
+            if let e = archivio.errore {
+                js("IU.saved(\(Self.json(["ok": false, "error": nonSalvo(e)] as [String: Any])))")
+            } else {
+                js("IU.saved(\(Self.json(["ok": true, "i": a] as [String: Any])))")
+            }
+        case "drop": rilascia(o["links"] as? [String] ?? [], da: i)
+        case "remove": archivio.togli(i); mandaStato(); avvisaErrore()
+        case "setup":
+            let nuovo = Profilo(pagina: o["dati"] as? [String: Any] ?? [:])
+            do {
+                try nuovo.salva(fileProfilo)
+                profilo = nuovo
+                finestra.title = titolo
+                creaMenu()
+                if let e = impostaAvvio((o["auto"] as? NSNumber)?.boolValue ?? false) {
+                    mandaStato()
+                    js("IU.setupSaved(\(Self.json(["ok": false, "error": e] as [String: Any])))")
+                } else {
+                    mandaStato()
+                    js("IU.setupSaved(\(Self.json(["ok": true] as [String: Any])))")
+                }
+            } catch {
+                js("IU.setupSaved(\(Self.json(["ok": false, "error": nonSalvo(error.localizedDescription)] as [String: Any])))")
+            }
+        case "pin":
+            UserDefaults.standard.set((o["on"] as? NSNumber)?.boolValue ?? false, forKey: "pin")
+            applicaPin(); mandaStato()
+        default: break
+        }
+    }
+
+    func rilascia(_ link: [String], da primo: Int) {
+        var posti = ([primo] + Array(archivio.slot.indices)).filter { archivio.slot.indices.contains($0) && archivio.slot[$0] == nil }
+        var messi = 0
+        for l in link {
+            guard let k = posti.first else { break }
+            guard let p = crea(l, nome: "") else { continue }
+            archivio.metti(p, da: k, a: k)
+            posti.removeAll { $0 == k }
+            messi += 1
+        }
+        mandaStato()
+        if archivio.errore != nil { avvisaErrore(); return }
+        if messi < link.count { avvisa(tr("Aggiunte \(messi) app su \(link.count)", "Added \(messi) of \(link.count) apps", "Adăugate \(messi) din \(link.count) aplicații"), errore: true) }
+        else { avvisa(messi == 1 ? tr("App aggiunta", "App added", "Aplicație adăugată") : tr("Aggiunte \(messi) app", "Added \(messi) apps", "Adăugate \(messi) aplicații")) }
+    }
+
+    func crea(_ link: String, nome: String) -> Pulsante? {
+        let n = nome.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch Link.risolvi(link) {
+        case .niente: return nil
+        case .web(let u):
+            return Pulsante(name: n.isEmpty ? Link.nome(link) : n, link: u.absoluteString, bundleID: nil)
+        case .file(let p):
+            guard FileManager.default.fileExists(atPath: p) else { return nil }
+            return Pulsante(name: n.isEmpty ? Link.nome(p) : n, link: p, bundleID: Bundle(path: p)?.bundleIdentifier)
+        }
+    }
+
+    // MARK: app
+
+    /// Indirizzo da aprire; se l'app è stata spostata la ritrova dal suo identificativo.
+    func indirizzo(_ p: Pulsante) -> URL? {
+        switch Link.risolvi(p.link) {
+        case .web(let u): return u
+        case .niente: return nil
+        case .file(let f):
+            if FileManager.default.fileExists(atPath: f) { return URL(fileURLWithPath: f) }
+            if let b = p.bundleID { return NSWorkspace.shared.urlForApplication(withBundleIdentifier: b) }
+            return nil
+        }
+    }
+
+    func aperta(_ p: Pulsante) -> Bool {
+        guard let u = indirizzo(p), u.isFileURL, u.pathExtension.lowercased() == "app" else { return false }
+        let mio = u.resolvingSymlinksInPath().path
+        return NSWorkspace.shared.runningApplications.contains {
+            !$0.isTerminated && $0.bundleURL?.resolvingSymlinksInPath().path == mio
+        }
+    }
+
+    func avvia(_ i: Int, davanti: Bool) {
+        guard archivio.slot.indices.contains(i), let p = archivio.slot[i] else { return }
+        guard let u = indirizzo(p) else {
+            avvisa(p.name + ": " + tr("non la trovo, controlla il link", "not found, check the link", "nu o găsesc, verifică linkul"), errore: true)
+            mandaStato()
+            return
+        }
+        let conf = NSWorkspace.OpenConfiguration()
+        conf.activates = davanti
+        let fine: (NSRunningApplication?, Error?) -> Void = { [weak self] _, e in
+            DispatchQueue.main.async {
+                if let e = e { self?.avvisa("\(p.name): \(e.localizedDescription)", errore: true) }
+                self?.mandaStato()
+            }
+        }
+        if u.isFileURL && u.pathExtension.lowercased() == "app" {
+            NSWorkspace.shared.openApplication(at: u, configuration: conf, completionHandler: fine)
+        } else {
+            NSWorkspace.shared.open(u, configuration: conf, completionHandler: fine)
+        }
+    }
+
+    func scegli() {
+        let s = NSOpenPanel()
+        s.title = tr("Scegli app", "Choose app", "Alege aplicația")
+        s.prompt = tr("Scegli", "Choose", "Alege")
+        s.message = tr("Scegli l'app da mettere sul pulsante", "Choose the app for this button", "Alege aplicația pentru acest buton")
+        s.directoryURL = URL(fileURLWithPath: "/Applications")
+        s.canChooseFiles = true
+        s.canChooseDirectories = false
+        s.allowsMultipleSelection = false
+        s.beginSheetModal(for: finestra) { [weak self] r in
+            guard r == .OK, let u = s.url else { return }
+            self?.js("IU.picked(\(Self.json(["link": u.path, "name": Link.nome(u.path)])))")
+        }
+    }
+
+    func icona(_ u: URL) -> String? {
+        if let g = icone[u.path] { return g }
+        let img = NSWorkspace.shared.icon(forFile: u.path)
+        guard let r = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 192, pixelsHigh: 192, bitsPerSample: 8,
+                                       samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                       colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: r)
+        NSGraphicsContext.current?.imageInterpolation = .high
+        img.draw(in: NSRect(x: 0, y: 0, width: 192, height: 192), from: .zero, operation: .copy, fraction: 1)
+        NSGraphicsContext.restoreGraphicsState()
+        let b = r.representation(using: .png, properties: [:])?.base64EncodedString()
+        icone[u.path] = b
+        return b
+    }
+
+    // MARK: avvio automatico
+
+    /// Aggiunge o toglie l'app dagli elementi login del Mac. Restituisce l'errore da mostrare, se c'è.
+    func impostaAvvio(_ acceso: Bool) -> String? {
+        let s = SMAppService.mainApp
+        if acceso == (s.status == .enabled) { return nil }
+        do {
+            if acceso { try s.register() } else { try s.unregister() }
+        } catch {
+            if s.status != .requiresApproval {
+                return tr("Avvio automatico non modificato", "Automatic start not changed", "Pornirea automată nu a fost modificată")
+                    + ": " + error.localizedDescription
+            }
+        }
+        if acceso && s.status == .requiresApproval {
+            SMAppService.openSystemSettingsLoginItems()
+            return tr("Attiva Avvio Stazione IU6CWS negli elementi login che ho aperto.",
+                      "Turn on Avvio Stazione IU6CWS in the Login Items I opened.",
+                      "Activează Avvio Stazione IU6CWS în elementele de login pe care le-am deschis.")
+        }
+        return nil
+    }
+
+    // MARK: verso la pagina
+
+    func mandaStato() {
+        let s: [Any] = archivio.slot.map { p -> Any in
+            guard let p = p else { return NSNull() }
+            let u = indirizzo(p)
+            var d: [String: Any] = ["name": p.name, "link": p.link, "running": aperta(p), "missing": u == nil]
+            if let u = u, u.isFileURL, let ic = icona(u) { d["icon"] = ic }
+            return d
+        }
+        let o: [String: Any] = ["slots": s, "pin": UserDefaults.standard.bool(forKey: "pin"),
+                                "profilo": profilo.perPagina, "auto": SMAppService.mainApp.status == .enabled]
+        js("IU.state(\(Self.json(o)))")
+    }
+
+    func avvisa(_ t: String, errore: Bool = false) {
+        js("IU.say(\(Self.json(["text": t, "err": errore] as [String: Any])))")
+    }
+    func nonSalvo(_ e: String) -> String {
+        tr("Non riesco a salvare", "I can't save", "Nu pot salva") + ": " + e
+    }
+    @objc func apriSetup(_ s: Any?) { js("IU.openSetup()") }
+    func avvisaErrore() {
+        if let e = archivio.errore { avvisa(nonSalvo(e), errore: true) }
+    }
+    func applicaPin() { finestra.level = UserDefaults.standard.bool(forKey: "pin") ? .floating : .normal }
+
+    func js(_ s: String) { web.evaluateJavaScript("window.IU&&" + s, completionHandler: nil) }
+
+    static func json(_ o: Any) -> String {
+        guard let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) else { return "null" }
+        return s
+    }
+
+    // MARK: menu (serve anche per copia e incolla nei campi)
+
+    func creaMenu() {
+        let barra = NSMenu()
+        func menu(_ titolo: String, _ voci: [(String, Selector, String)]) {
+            let v = NSMenuItem(), m = NSMenu(title: titolo)
+            for x in voci { m.addItem(withTitle: x.0, action: x.1, keyEquivalent: x.2) }
+            v.submenu = m
+            barra.addItem(v)
+        }
+        menu("Avvio Stazione", [
+            (tr("Informazioni su Avvio Stazione", "About Avvio Stazione", "Despre Avvio Stazione"), #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
+            ("Setup…", #selector(apriSetup(_:)), ","),
+            (tr("Nascondi", "Hide", "Ascunde"), #selector(NSApplication.hide(_:)), "h"),
+            (tr("Esci", "Quit", "Ieșire"), #selector(NSApplication.terminate(_:)), "q")])
+        menu(tr("Composizione", "Edit", "Editare"), [
+            (tr("Annulla", "Undo", "Anulează"), Selector(("undo:")), "z"),
+            (tr("Taglia", "Cut", "Decupează"), #selector(NSText.cut(_:)), "x"),
+            (tr("Copia", "Copy", "Copiază"), #selector(NSText.copy(_:)), "c"),
+            (tr("Incolla", "Paste", "Lipește"), #selector(NSText.paste(_:)), "v"),
+            (tr("Seleziona tutto", "Select All", "Selectează tot"), #selector(NSText.selectAll(_:)), "a")])
+        menu(tr("Finestra", "Window", "Fereastră"), [
+            (tr("Contrai", "Minimize", "Minimizează"), #selector(NSWindow.performMiniaturize(_:)), "m"),
+            (tr("Chiudi", "Close", "Închide"), #selector(NSWindow.performClose(_:)), "w")])
+        NSApp.mainMenu = barra
+    }
+}
+
+let app = NSApplication.shared
+let delegato = Delegato()
+app.delegate = delegato
+app.setActivationPolicy(.regular)
+app.run()

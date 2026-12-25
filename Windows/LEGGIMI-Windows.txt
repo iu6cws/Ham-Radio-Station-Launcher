@@ -1,0 +1,23 @@
+AVVIO STAZIONE IU6CWS 1.2.0 per Windows 10 e 11 (64 bit)
+
+Non serve installare: copia "Avvio Stazione IU6CWS.exe" dove vuoi e aprilo.
+
+Se al primo avvio Windows mostra "PC protetto da Windows", premi
+"Ulteriori informazioni" e poi "Esegui comunque": compare perché il
+programma non ha una firma digitale a pagamento.
+
+Serve WebView2 di Microsoft, di solito già presente. Se manca, il programma
+propone di scaricarlo.
+
+Aggiungere un'app: clic su un pulsante vuoto, poi scrivi il link o premi
+"Scegli app...". Puoi anche trascinare un programma o un collegamento.
+Link validi: C:\cartella\programma.exe, il nome nel menu Start, un file,
+un indirizzo web.
+Modificare o togliere: clic destro sul pulsante. Setup: pulsante o Ctrl+virgola.
+Avvio automatico: in Setup accendi "Apri all'accensione del computer". Prima
+metti l'exe nella sua cartella definitiva.
+
+I dati sono in %APPDATA%\Avvio Stazione IU6CWS
+
+(c) 2026 Damian IU6CWS - licenza PolyForm Noncommercial 1.0.0
+Made with AI Claude by IU6CWS

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Avvio Stazione IU6CWS</string>
+  <key>CFBundleDisplayName</key><string>Avvio Stazione IU6CWS</string>
+  <key>CFBundleIdentifier</key><string>it.iu6cws.AvvioStazione</string>
+  <key>CFBundleExecutable</key><string>AvvioStazione</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.2.0</string>
+  <key>CFBundleVersion</key><string>3</string>
+  <key>NSHumanReadableCopyright</key><string>© 2026 IU6CWS – Made with AI Claude by IU6CWS</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>CFBundleDevelopmentRegion</key><string>it</string>
+  <key>CFBundleLocalizations</key><array><string>it</string><string>en</string><string>ro</string></array>
+  <key>NSRemovableVolumesUsageDescription</key><string>Serve per avviare le app che hai sul disco esterno.</string>
+</dict>
+</plist>

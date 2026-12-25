@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><script src="win.js"></script><title>Avvio Stazione IU6CWS</title>
+<style>
+:root{--amber:#ffb23e;--amber-dim:#5a3a12;--cream:#f3ead7;--label:#b9bcc0;--green:#5dff8f;--red:#ff5a45;
+--cond:"DIN Condensed","Avenir Next Condensed","Liberation Sans Narrow","Arial Narrow",sans-serif;
+--din:"DIN Alternate","Avenir Next","Helvetica Neue","Liberation Sans",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0c0d0f;color:var(--cream);font-family:var(--din);user-select:none;-webkit-user-select:none;cursor:default}
+body{background:radial-gradient(120% 90% at 50% 0,#33373d 0,#17191c 48%,#08090a 100%)}
+button,input,select{font:inherit;color:inherit}
+#stage{position:absolute;left:50%;top:50%;width:1200px;height:800px;transform-origin:0 0}
+/* frontale */
+.rig{position:absolute;inset:14px;border-radius:26px;background:
+ linear-gradient(180deg,#ffffff1c 0,#fff0 9%,#0000 80%,#0006 100%),
+ repeating-linear-gradient(90deg,#ffffff06 0 1px,#0000 1px 3px),
+ linear-gradient(160deg,#4a4f56 0,#2f3338 38%,#24272b 70%,#1b1d20 100%);
+ box-shadow:inset 0 2px 1px #ffffff55,inset 0 -3px 3px #000a,inset 3px 0 3px #ffffff14,0 2px 0 #131416,0 6px 0 #0d0e0f,0 24px 36px #000b}
+.screw{position:absolute;width:20px;height:20px;border-radius:50%;background:linear-gradient(var(--a,35deg),#0000 43%,#111 44% 56%,#0000 57%),radial-gradient(circle at 35% 28%,#d6d9dc,#777c82 55%,#3b3e42);box-shadow:0 2px 3px #000a,0 0 0 3px #15171a}
+/* nominativo 3D */
+.badge{position:absolute;left:56px;top:16px;width:770px;height:172px;perspective:900px}
+.call{position:absolute;left:0;top:20px;transform-style:preserve-3d;transform:rotateX(var(--rx,10deg)) rotateY(var(--ry,-9deg));transition:transform .25s ease-out;transform-origin:45% 50%}
+.call span{font:700 172px/150px var(--cond);letter-spacing:6px;white-space:nowrap;display:block}
+.call span+span{position:absolute;left:0;top:0}
+.call .face{background:linear-gradient(180deg,#fffdf6 0,#f2e6cc 34%,#c49d5d 50%,#f6e6c4 54%,#fff6e2 78%,#cfae78 100%);-webkit-background-clip:text;background-clip:text;color:#0000}
+.oper{position:absolute;left:4px;top:152px;font-size:17px;color:var(--label);display:flex;gap:26px;text-shadow:0 1px 1px #000}
+.oper b{color:var(--cream);font-weight:700}.oper{width:790px;white-space:nowrap;overflow:hidden;height:24px}.oper span:last-child{overflow:hidden;text-overflow:ellipsis}
+/* display */
+.lcd{position:absolute;left:40px;top:204px;width:800px;height:164px;border-radius:14px;padding:14px 20px;overflow:hidden;
+ background:linear-gradient(180deg,#1c1207,#120b04 60%,#1a1006);box-shadow:inset 0 5px 14px #000,inset 0 0 0 2px #000,0 0 0 5px #17191b,0 1px 0 5px #ffffff30}
+.lcd:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(172deg,#ffffff1f 0,#ffffff08 34%,#0000 35%)}
+.clocks{display:flex;align-items:flex-end;gap:26px;height:62px}
+.clk{display:flex;align-items:flex-end;gap:10px}.clk i{font:700 17px var(--din);color:var(--amber);padding-bottom:1px}
+.seg{display:flex;gap:4px;filter:drop-shadow(0 0 5px #ff9a1c99)}
+.seg svg{display:block;height:58px}.clk.sm .seg svg{height:38px}
+.seg polygon,.seg circle{fill:#ffb23e10}.seg .on{fill:var(--amber)}
+.date{margin-left:auto;text-align:right;color:var(--amber);font-size:17px;line-height:22px}
+#cw{display:block;width:760px;height:38px;margin-top:9px}
+#msg{margin-top:5px;height:24px;font-size:18px;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln{display:flex;gap:24px}#msg{flex:1 0 auto;max-width:520px}#gear{flex:0 1 auto;min-width:0;margin-top:5px;font-size:16px;line-height:24px;color:#d9963a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+#msg.err{color:#ff8d6e}
+/* manopola */
+.vfo{position:absolute;left:868px;top:22px;width:270px;height:346px}
+.ring{position:absolute;left:0;top:14px;width:270px;height:270px}
+.ring b{position:absolute;left:50%;top:50%;width:30px;height:20px;margin:-10px -15px;text-align:center;font:700 15px/20px var(--din);color:#8f949a}
+.ring b.sel{color:var(--amber);text-shadow:0 0 8px #ff9a1c}
+.knob{position:absolute;left:40px;top:54px;width:190px;height:190px;border-radius:50%;cursor:grab;border:0;background:repeating-conic-gradient(#0c0d0e 0 2deg,#565b61 2deg 4deg);box-shadow:0 5px 0 #0b0c0d,0 10px 0 #090a0b,0 26px 26px #000c,0 0 0 5px #131517}
+.knob:active{cursor:grabbing}
+.knob:before{content:"";position:absolute;inset:11px;border-radius:50%;background:conic-gradient(from 20deg,#6d7379,#c9cdd1,#5e6369,#a9aeb3,#575c62,#d2d5d8,#666b71,#9da2a7,#6d7379);box-shadow:inset 0 2px 2px #fff9,inset 0 -4px 5px #0008,0 0 0 2px #0a0a0b}
+.dim{position:absolute;inset:0;border-radius:50%;transform:rotate(calc(var(--k,0)*30deg));transition:transform .16s ease-out}
+.dim:after{content:"";position:absolute;left:73px;top:22px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 70%,#a9adb1,#3c4044 80%);box-shadow:inset 0 5px 7px #000b,0 1px 0 #fff8}
+.vfo p{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:15px;color:var(--label);text-shadow:0 1px 1px #000}
+/* tasti memoria */
+.keys{position:absolute;left:36px;top:390px;width:1100px;display:grid;grid-template-columns:repeat(6,1fr);gap:15px 12px}
+.key{position:relative;height:142px;border:0;border-radius:15px;background:#0a0b0c;box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff2c;padding:0;text-align:center;outline:0}
+.cap{position:absolute;inset:4px 5px 12px;border-radius:12px;display:grid;grid-template-rows:56px 1fr;justify-items:center;align-items:center;gap:3px;padding:17px 8px 5px;
+ background:linear-gradient(180deg,#ffffff26,#fff0 40%),linear-gradient(180deg,#5b6168,#3d4147 55%,#33373c);
+ box-shadow:inset 0 1.5px 0 #ffffff80,inset 0 -2px 3px #0007,0 8px 0 #191b1e,0 11px 9px #000b;transition:transform .07s,box-shadow .07s}
+.key:hover .cap{background:linear-gradient(180deg,#ffffff33,#fff0 40%),linear-gradient(180deg,#697078,#484d54 55%,#3b4046)}
+.key:active .cap,.key.hit .cap{transform:translateY(7px);box-shadow:inset 0 1px 0 #ffffff50,inset 0 2px 6px #0008,0 1px 0 #191b1e,0 2px 3px #000b}
+.key.sel .cap{outline:2px solid var(--amber);outline-offset:-1px}
+.key:focus-visible .cap,.tool:focus-visible,.dlg :focus-visible,.knob:focus-visible{outline:3px solid #ffd58f;outline-offset:1px}
+.num{position:absolute;left:13px;top:7px;font-size:14px;color:#cfd2d5}
+.led{position:absolute;right:13px;top:10px;width:11px;height:11px;border-radius:50%;background:#1c2a20;box-shadow:inset 0 1px 2px #000,0 0 0 2px #1a1c1e}
+.on .led{background:radial-gradient(circle at 40% 35%,#eafff0,var(--green) 45%,#16a146);box-shadow:0 0 0 2px #1a1c1e,0 0 13px 3px #43ff7f99}
+.bad .led{background:var(--red);box-shadow:0 0 0 2px #1a1c1e,0 0 12px 2px #ff5a4599}
+.ico{width:56px;height:56px;filter:drop-shadow(0 4px 4px #0009)}
+.ico svg,.ico img{width:100%;height:100%;display:block}
+.nm{font-size:16.5px;line-height:19px;font-weight:700;color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;text-shadow:0 1px 2px #000a}
+.key.empty .cap{background:linear-gradient(180deg,#ffffff12,#fff0 40%),#292c30;color:#b3b7bb;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -2px 3px #0007,0 8px 0 #151719,0 11px 9px #000b}
+.key.empty .nm{color:#b9bdc1;font-weight:400;font-size:17px}.key.empty .led{display:none}
+.edit .key:not(.empty) .cap:after{content:var(--mod);position:absolute;left:50%;transform:translateX(-50%);top:5px;font-size:13px;color:#1b1204;background:var(--amber);border-radius:5px;padding:1px 7px}
+.key.drop .cap{outline:3px dashed var(--amber)}
+/* comandi */
+.tools{position:absolute;left:44px;right:48px;bottom:12px;height:40px;display:flex;gap:12px;align-items:center}
+.tool{height:34px;padding:0 17px;border:0;border-radius:8px;font-size:15px;color:#f0f0ee;background:linear-gradient(180deg,#5b6067,#383c41);box-shadow:inset 0 1px 0 #fff7,0 3px 0 #15171a,0 5px 5px #0009}
+.tool:active{transform:translateY(3px);box-shadow:inset 0 1px 3px #000,0 0 0 #000}
+.tool[aria-pressed=true]{background:linear-gradient(180deg,#ffc668,#d98a1c);color:#1b1204}
+.tool.go{background:linear-gradient(180deg,#e2583f,#a52a17)}
+.tool:disabled{opacity:.45}
+.sig{margin-left:auto;font-size:14px;color:#a3a7ab}
+/* finestra di modifica */
+.veil{position:absolute;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+.veil.show{display:flex}
+.dlg{width:600px;border-radius:18px;padding:26px 28px;background:linear-gradient(170deg,#43484e,#2a2d31);box-shadow:inset 0 1.5px 0 #ffffff60,0 6px 0 #111,0 30px 60px #000}
+.dlg h2{font-size:23px;margin-bottom:16px}
+.dlg label{display:block;font-size:15px;color:#cfd2d5;margin:14px 0 6px}
+.row{display:flex;gap:10px}
+.dlg input,.dlg select{width:100%;height:42px;border-radius:9px;border:0;padding:0 13px;font-size:17px;background:#120b04;color:#ffcb7a;box-shadow:inset 0 3px 7px #000,0 1px 0 #ffffff30;user-select:text;-webkit-user-select:text}
+.dlg select{width:120px;-webkit-appearance:none;appearance:none;background:#120b04 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23ffcb7a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center}
+.dlg input::placeholder{color:#a5834f}
+.dlg .tool{height:42px;white-space:nowrap}
+.hint{font-size:14px;color:#b9bcc0;margin-top:7px;line-height:19px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.dlg .two select{width:100%}
+.dlg .sw{display:flex;align-items:center;gap:12px;margin:20px 0 0;font-size:17px;color:#fff;position:relative}
+.dlg .sw input{position:absolute;left:0;top:0;width:52px;height:28px;margin:0;opacity:0}
+.sw i{flex:none;width:52px;height:28px;border-radius:14px;background:#120b04;box-shadow:inset 0 3px 6px #000,0 1px 0 #ffffff30;position:relative;transition:background .15s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#e3e6e8,#8d9298);box-shadow:0 2px 3px #000a;transition:transform .15s}
+.sw input:checked+i{background:#d98a1c}.sw input:checked+i:after{transform:translateX(24px)}
+.sw input:focus-visible+i{outline:3px solid #ffd58f;outline-offset:1px}
+#err,.derr{min-height:21px;font-size:15px;color:#ffa28f;margin-top:10px}
+.act{display:flex;gap:10px;margin-top:10px;align-items:center}.act .sp{flex:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="stage"><div class="rig">
+ <i class="screw" style="left:12px;top:12px"></i><i class="screw" style="right:12px;top:12px;--a:80deg"></i>
+ <i class="screw" style="left:12px;bottom:12px;--a:120deg"></i><i class="screw" style="right:12px;bottom:12px;--a:10deg"></i>
+ <div class="badge"><div class="call" id="call"></div>
+  <div class="oper" id="oper"></div></div>
+ <div class="lcd">
+  <div class="clocks"><div class="clk"><div class="seg" id="utc"></div><i>UTC</i></div>
+   <div class="clk sm"><div class="seg" id="loc"></div><i data-t="local"></i></div>
+   <div class="date"><div id="day"></div><div id="cnt"></div></div></div>
+  <canvas id="cw" width="1520" height="76"></canvas><div class="ln"><div id="msg" role="status"></div><div id="gear"></div></div></div>
+ <div class="vfo"><div class="ring" id="ring"></div><button class="knob" id="knob"><span class="dim" id="dim"></span></button><p data-t="knob"></p></div>
+ <div class="keys" id="keys"></div>
+ <div class="tools"><button class="tool go" id="all" data-t="all"></button><button class="tool" id="edit" aria-pressed="false"></button><button class="tool" id="pin" aria-pressed="false" data-t="pin"></button><button class="tool" id="setup">Setup</button><span class="sig">Made with AI Claude by IU6CWS</span></div>
+</div>
+<div class="veil" id="veil"><form class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt"></h2>
+ <label for="link" data-t="link"></label><div class="row"><input id="link" autocomplete="off" spellcheck="false" placeholder="/Applications/MacLoggerDX.app"><button type="button" class="tool" id="browse" data-t="browse"></button></div>
+ <p class="hint" data-t="hint"></p>
+ <label for="name" data-t="bname"></label><div class="row"><input id="name" maxlength="40" autocomplete="off" spellcheck="false" data-p="bnamep"></div>
+ <label for="pos" data-t="pos"></label><select id="pos"></select>
+ <div id="err" role="alert"></div>
+ <div class="act"><button type="button" class="tool go" id="del" data-t="del"></button><span class="sp"></span><button type="button" class="tool" id="cancel" data-t="cancel"></button><button class="tool" id="ok" aria-pressed="true" data-t="save"></button></div></form></div>
+<div class="veil" id="sveil"><form class="dlg" id="sdlg" role="dialog" aria-modal="true" aria-labelledby="st" novalidate><h2 id="st" data-t="setup"></h2>
+ <div class="two">
+ <div><label for="s_lingua" data-t="lang"></label><select id="s_lingua"><option value="it">Italiano</option><option value="en">English</option><option value="ro">Română</option></select></div>
+ <div><label for="s_nominativo" data-t="callsign"></label><input id="s_nominativo" maxlength="12"></div>
+ <div><label for="s_nome" data-t="oname"></label><input id="s_nome" maxlength="30"></div>
+ <div><label for="s_qth">QTH</label><input id="s_qth" maxlength="40"></div>
+ <div><label for="s_locatore" data-t="locator"></label><input id="s_locatore" maxlength="8" placeholder="JN72ib"></div>
+ <div><label for="s_altitudine" data-t="alt"></label><input id="s_altitudine" maxlength="5" inputmode="numeric"></div>
+ <div><label for="s_radio" data-t="radio"></label><input id="s_radio" maxlength="40"></div>
+ <div><label for="s_antenne" data-t="ant"></label><input id="s_antenne" maxlength="40"></div></div>
+ <label class="sw" for="s_auto"><input type="checkbox" id="s_auto"><i></i><span data-t="auto"></span></label>
+ <div id="serr" class="derr" role="alert"></div>
+ <div class="act"><span class="sp"></span><button type="button" class="tool" id="scancel" data-t="cancel"></button><button class="tool" aria-pressed="true" data-t="save"></button></div></form></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),N=12;
+const send=(cmd,o={})=>{const h=window.iuHost;if(h)h.postMessage({cmd,...o});else(window.__log=window.__log||[]).push({cmd,...o})};
+const LANG={
+it:{loc:'it-IT',local:'Locale',knob:'Gira per scegliere, premi per avviare',all:'Avvia tutto',edit:'Modifica pulsanti',done:'Fine modifiche',mod:'Modifica',pin:'Sempre in primo piano',link:"Link dell'app",browse:'Scegli app…',hint:"Va bene il percorso di un'app, il suo nome, un file oppure un indirizzo web.",bname:'Nome sul pulsante',bnamep:"Se lo lasci vuoto uso il nome dell'app",pos:'Posizione',del:'Togli pulsante',cancel:'Annulla',save:'Salva',add:'Aggiungi app',opened:(a,b)=>`Aperte: ${a} su ${b}`,missing:'non la trovo, controlla il link',open:'aperta',ready:'pronta',free:'libera',front:'Porto davanti ',start:'Avvio ',startall:'Avvio tutta la stazione',dedit:'Modifica ',dadd:'Aggiungi ',removed:'Tolto ',need:'Scrivi il link oppure premi Scegli app.',saved:'Salvato in ',full:'Tutti i 12 pulsanti sono occupati',setup:'Setup stazione',lang:'Lingua',callsign:'Nominativo',oname:'Nome operatore',locator:'Locatore',alt:'Altitudine (m)',radio:'Radio',ant:'Antenne',asl:'m s.l.m.',ecall:'Il nominativo può avere solo lettere, numeri e la barra /.',eloc:'Il locatore non è valido. Esempio: JN72ib.',ealt:"L'altitudine deve essere un numero intero in metri.",auto:"Apri all'accensione del computer",ssaved:'Dati della stazione salvati'},
+en:{loc:'en-GB',local:'Local',knob:'Turn to select, press to launch',all:'Launch all',edit:'Edit buttons',done:'Done editing',mod:'Edit',pin:'Always on top',link:'App link',browse:'Choose app…',hint:'Enter an app path, an app name, a file or a web address.',bname:'Button name',bnamep:'Leave empty to use the app name',pos:'Position',del:'Remove button',cancel:'Cancel',save:'Save',add:'Add app',opened:(a,b)=>`${a} of ${b} open`,missing:'not found, check the link',open:'open',ready:'ready',free:'empty',front:'Bringing up ',start:'Launching ',startall:'Launching the whole station',dedit:'Edit ',dadd:'Add ',removed:'Removed ',need:'Enter the link or press Choose app.',saved:'Saved to ',full:'All 12 buttons are in use',setup:'Station setup',lang:'Language',callsign:'Callsign',oname:'Operator name',locator:'Locator',alt:'Altitude (m)',radio:'Radio',ant:'Antennas',asl:'m ASL',ecall:'The callsign can only have letters, numbers and a slash /.',eloc:'The locator is not valid. Example: JN72ib.',ealt:'The altitude must be a whole number in metres.',auto:'Open when the computer starts',ssaved:'Station details saved'},
+ro:{loc:'ro-RO',local:'Local',knob:'Rotește pentru a alege, apasă pentru a porni',all:'Pornește tot',edit:'Modifică butoanele',done:'Gata',mod:'Modifică',pin:'Mereu în față',link:'Linkul aplicației',browse:'Alege aplicația…',hint:'Poți scrie calea unei aplicații, numele ei, un fișier sau o adresă web.',bname:'Numele de pe buton',bnamep:'Dacă e gol, folosesc numele aplicației',pos:'Poziție',del:'Șterge butonul',cancel:'Anulează',save:'Salvează',add:'Adaugă aplicație',opened:(a,b)=>`Deschise: ${a} din ${b}`,missing:'nu o găsesc, verifică linkul',open:'deschisă',ready:'pregătită',free:'liber',front:'Aduc în față ',start:'Pornesc ',startall:'Pornesc toată stația',dedit:'Modifică ',dadd:'Adaugă ',removed:'Am șters ',need:'Scrie linkul sau apasă Alege aplicația.',saved:'Salvat în ',full:'Toate cele 12 butoane sunt ocupate',setup:'Setări stație',lang:'Limbă',callsign:'Indicativ',oname:'Nume operator',locator:'Locator',alt:'Altitudine (m)',radio:'Radio',ant:'Antene',asl:'m altitudine',ecall:'Indicativul poate avea doar litere, cifre și bara /.',eloc:'Locatorul nu este valid. Exemplu: JN72ib.',ealt:'Altitudinea trebuie să fie un număr întreg în metri.',auto:'Deschide la pornirea calculatorului',ssaved:'Datele stației au fost salvate'}};
+let prof={lingua:'it',nominativo:'IU6CWS',nome:'Damian',qth:'Cupello',locatore:'JN72ib',altitudine:'330',radio:'',antenne:''},T=LANG.it,autoOn=false;
+let slots=Array(N).fill(null),sel=0,editing=false,cur=-1,msgT=0;
+const GLOBE='<svg viewBox="0 0 68 68"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#7cc4f5"/><stop offset="1" stop-color="#1d5f9e"/></linearGradient></defs><rect x="4" y="4" width="60" height="60" rx="14" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="2.6"><circle cx="34" cy="34" r="19"/><ellipse cx="34" cy="34" rx="8" ry="19"/><path d="M15 34h38M18 24h32M18 44h32"/></g></svg>';
+const PLUS='<svg viewBox="0 0 40 40" width="40" height="40"><path d="M20 6v28M6 20h28" stroke="#b9bdc1" stroke-width="4" stroke-linecap="round"/></svg>';
+// nominativo: strati veri nello spazio
+function drawCall(call){const n=16;$('call').replaceChildren();$('call').setAttribute('aria-label',call);for(let i=0;i<n;i++){const s=document.createElement('span');s.textContent=call;s.style.transform=`translateZ(${i*1.7-14}px)`;
+ if(i==n-1)s.className='face';else{const t=i/(n-1);s.style.color=`rgb(${60+t*110|0},${34+t*76|0},${12+t*36|0})`;if(!i)s.style.textShadow='0 14px 18px #000c'}$('call').append(s)}
+ const w=$('call').offsetWidth,z=Math.min(1,740/w);$('call').style.zoom=z;$('call').style.top=20/z+(1-z)*60+'px'}
+addEventListener('mousemove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;$('call').style.setProperty('--ry',(-x*22).toFixed(1)+'deg');$('call').style.setProperty('--rx',(8+y*14).toFixed(1)+'deg')});
+function fit(){const s=Math.min(innerWidth/1200,innerHeight/800);$('stage').style.transform=`scale(${s}) translate(-50%,-50%)`}
+addEventListener('resize',fit);fit();
+// orologi a sette segmenti
+const P={a:'5,2 27,2 23,7 9,7',b:'28,3 28,27 23,24 23,8',c:'28,30 28,54 23,49 23,33',d:'5,55 27,55 23,50 9,50',e:'4,30 4,54 9,49 9,33',f:'4,3 4,27 9,24 9,8',g:'5,28.5 9,26 23,26 27,28.5 23,31 9,31'},D=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+const seg=t=>[...t].map(c=>c==':'?'<svg viewBox="0 0 12 57"><circle class="on" cx="6" cy="19" r="3.4"/><circle class="on" cx="6" cy="39" r="3.4"/></svg>':'<svg viewBox="0 0 32 57">'+Object.keys(P).map(k=>`<polygon points="${P[k]}"${D[c].includes(k)?' class="on"':''}/>`).join('')+'</svg>').join('');
+const p2=n=>String(n).padStart(2,'0');let last='';
+function tick(){const d=new Date(),u=[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()].map(p2).join(':');if(u!==last){last=u;$('utc').innerHTML=seg(u);$('loc').innerHTML=seg(p2(d.getHours())+':'+p2(d.getMinutes()));$('day').textContent=d.toLocaleDateString(T.loc,{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}}
+tick();setInterval(tick,250);
+// il nominativo che scorre in Morse
+const M=Object.fromEntries('A.- B-... C-.-. D-.. E. F..-. G--. H.... I.. J.--- K-.- L.-.. M-- N-. O--- P.--. Q--.- R.-. S... T- U..- V...- W.-- X-..- Y-.-- Z--.. 0----- 1.---- 2..--- 3...-- 4....- 5..... 6-.... 7--... 8---.. 9----. /-..-.'.split(' ').map(x=>[x[0],x.slice(1)])),strip=document.createElement('canvas');let W=0;
+function drawMorse(call){const u=11,ev=[];let x=0;for(const c of call)if(M[c]){const x0=x;for(const s of M[c]){const w=(s=='.'?1:3)*u;ev.push([x,w]);x+=w+u}ev.push([x0,x-u-x0,c]);x+=2*u}W=x+6*u;strip.width=W;strip.height=76;const g=strip.getContext('2d');g.fillStyle=g.shadowColor='#ffb23e';
+ for(const e of ev){if(e[2]){g.shadowBlur=0;g.font='700 24px "DIN Alternate","Liberation Sans",sans-serif';g.textAlign='center';g.fillStyle='#c98a30';g.fillText(e[2],e[0]+e[1]/2,70);g.fillStyle='#ffb23e'}else{g.shadowBlur=9;g.fillRect(e[0],14,e[1],20)}}}
+const cx=$('cw').getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+function scope(t){cx.clearRect(0,0,1520,76);cx.fillStyle='#ffb23e22';for(let i=0;i<=1520;i+=76)cx.fillRect(i,4,1.5,40);cx.fillRect(0,24,1520,1.5);const o=calm.matches?0:(t*.07)%W;for(let x=-o;x<1520;x+=W)cx.drawImage(strip,x,0)}
+let lf=0;function loop(t){if(t-lf>32&&!document.hidden){lf=t;scope(t)}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+// tasti
+const ring=$('ring');for(let i=0;i<N;i++){const b=document.createElement('b');b.textContent='M'+(i+1);b.style.transform=`rotate(${i*30}deg) translateY(-121px) rotate(${-i*30}deg)`;ring.append(b);
+ const k=document.createElement('button');k.className='key';k.dataset.i=i;$('keys').append(k);
+ k.onclick=()=>{pick(i);if(editing||!slots[i])openDlg(i);else launch(i)};k.oncontextmenu=e=>{e.preventDefault();openDlg(i)};
+ const o=document.createElement('option');o.value=i;o.textContent='M'+(i+1);$('pos').append(o)}
+const keys=[...document.querySelectorAll('.key')],marks=[...ring.children];
+function render(){keys.forEach((k,i)=>{const s=slots[i];k.className='key'+(s?'':' empty')+(s&&s.running?' on':'')+(s&&s.missing?' bad':'')+(i==sel?' sel':'');k.replaceChildren();
+ const cap=document.createElement('span');cap.className='cap';const num=document.createElement('span');num.className='num';num.textContent='M'+(i+1);const led=document.createElement('span');led.className='led';const ic=document.createElement('span'),nm=document.createElement('span');nm.className='nm';
+ if(s){ic.className='ico';if(s.icon){const m=new Image;m.src='data:image/png;base64,'+s.icon;m.alt='';m.draggable=false;ic.append(m)}else ic.innerHTML=GLOBE;nm.textContent=s.name;const w=Math.max(...s.name.split(/\s+/).map(x=>x.length));nm.style.fontSize=Math.max(11.5,Math.min(16.5,190/w))+'px'}else{ic.innerHTML=PLUS;nm.textContent=T.add}
+ k.setAttribute('aria-label',s?`M${i+1} ${s.name}${s.running?', '+T.open:''}${s.missing?', '+T.missing:''}`:`M${i+1}, ${T.add}`);k.title=s?s.link:'';cap.append(num,led,ic,nm);k.append(cap)});
+ marks.forEach((m,i)=>m.className=i==sel?'sel':'');const f=slots.filter(Boolean);$('cnt').textContent=T.opened(f.filter(s=>s.running).length,f.length);$('all').disabled=!f.length;if(!msgT)idle()}
+function idle(){const s=slots[sel],m=$('msg');m.className=s&&s.missing?'err':'';m.textContent='M'+(sel+1)+'  '+(s?s.name+(': '+(s.missing?T.missing:s.running?T.open:T.ready)):T.free)}
+function say(t,err){clearTimeout(msgT);$('msg').textContent=t;$('msg').className=err?'err':'';msgT=setTimeout(()=>{msgT=0;idle()},err?6000:2500)}
+let turn=0;function pick(i){let d=(i-sel+N)%N;if(d>N/2)d-=N;turn+=d;sel=i;$('dim').style.setProperty('--k',turn);keys.forEach((k,j)=>k.classList.toggle('sel',j==i));marks.forEach((m,j)=>m.className=j==i?'sel':'');clearTimeout(msgT);msgT=0;idle()}
+function launch(i){const s=slots[i];if(!s)return openDlg(i);const k=keys[i];k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),130);say((s.running?T.front:T.start)+s.name);send('launch',{i})}
+// manopola
+(()=>{const k=$('knob');let a0=null,moved=false,acc=0;const ang=e=>{const r=k.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+ const step=n=>pick((sel+n+N)%N);
+ k.onpointerdown=e=>{if(e.button)return;a0=ang(e);acc=0;moved=false;k.setPointerCapture(e.pointerId)};
+ k.onpointermove=e=>{if(a0===null)return;const a=ang(e);let d=a-a0;if(d>180)d-=360;if(d<-180)d+=360;a0=a;acc+=d;while(Math.abs(acc)>=30){moved=true;step(Math.sign(acc));acc-=30*Math.sign(acc)}if(Math.abs(acc)>8)moved=true};
+ k.onpointerup=k.onpointercancel=()=>{a0=null};k.onclick=()=>{if(moved){moved=false;return}launch(sel)};
+ let w=0;document.querySelector('.vfo').addEventListener('wheel',e=>{e.preventDefault();w+=e.deltaY;if(Math.abs(w)>=30){step(Math.sign(w));w=0}},{passive:false});
+ k.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();step(d)}}})();
+// comandi
+$('edit').onclick=()=>{editing=!editing;$('edit').setAttribute('aria-pressed',editing);$('edit').textContent=editing?T.done:T.edit;$('keys').classList.toggle('edit',editing)};
+$('pin').onclick=()=>send('pin',{on:$('pin').getAttribute('aria-pressed')!='true'});
+$('all').onclick=()=>{say(T.startall);send('launchAll')};
+// finestra
+function openDlg(i,link='',name=''){cur=i;const s=slots[i];$('dt').textContent=(s?T.dedit:T.dadd)+'M'+(i+1);$('link').value=link||(s?s.link:'');$('name').value=name||(s?s.name:'');$('pos').value=i;$('err').textContent='';$('del').style.visibility=s?'':'hidden';$('veil').classList.add('show');$('link').focus()}
+function closeDlg(){$('veil').classList.remove('show');cur=-1}
+$('browse').onclick=()=>send('browse');$('cancel').onclick=closeDlg;
+$('del').onclick=()=>{const n=slots[cur].name;send('remove',{i:cur});closeDlg();say(T.removed+n)};
+$('dlg').onsubmit=e=>{e.preventDefault();if(!$('link').value.trim()){$('err').textContent=T.need;return}send('save',{i:cur,to:+$('pos').value,link:$('link').value,name:$('name').value})};
+// setup
+const F=['lingua','nominativo','nome','qth','locatore','altitudine','radio','antenne'],inSetup=()=>$('sveil').classList.contains('show');
+function applyLang(l){T=LANG[l]||LANG.en;document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=T[e.dataset.p]);
+ $('edit').textContent=editing?T.done:T.edit;$('keys').style.setProperty('--mod',`"${T.mod}"`);$('knob').setAttribute('aria-label',T.knob);last='';tick();clearTimeout(msgT);msgT=0;render()}
+let shown='';function applyProf(p){prof=p;if(shown!==p.nominativo){shown=p.nominativo;drawCall(shown);drawMorse(shown)}
+ $('gear').textContent=[p.radio,p.antenne].filter(Boolean).join(' · ');const o=$('oper');o.replaceChildren();[p.nome,p.qth,p.locatore,p.altitudine&&p.altitudine+' '+(LANG[p.lingua]||LANG.en).asl].forEach((t,i)=>{if(t){const e=document.createElement(i?'span':'b');e.textContent=t;o.append(e)}})}
+function openSetup(){if(cur>=0)closeDlg();F.forEach(k=>$('s_'+k).value=prof[k]);$('s_auto').checked=autoOn;$('serr').textContent='';$('sveil').classList.add('show');$('s_nominativo').focus()}
+function closeSetup(){$('sveil').classList.remove('show');applyLang(prof.lingua)}
+$('setup').onclick=openSetup;$('scancel').onclick=closeSetup;$('s_lingua').onchange=()=>{$('serr').textContent='';applyLang($('s_lingua').value)};
+$('sdlg').onsubmit=e=>{e.preventDefault();const d={};F.forEach(k=>d[k]=$('s_'+k).value.trim());d.nominativo=d.nominativo.toUpperCase();
+ const bad=(k,m)=>{$('serr').textContent=m;$('s_'+k).focus()};
+ if(!/^[A-Z0-9/]+$/.test(d.nominativo))return bad('nominativo',T.ecall);
+ if(d.locatore&&!/^[A-R]{2}\d{2}([A-X]{2}(\d{2})?)?$/i.test(d.locatore))return bad('locatore',T.eloc);
+ if(d.altitudine&&!(/^-?\d{1,4}$/.test(d.altitudine)&&+d.altitudine>=-500&&+d.altitudine<=9000))return bad('altitudine',T.ealt);
+ send('setup',{dati:d,auto:$('s_auto').checked})};
+addEventListener('keydown',e=>{if(inSetup()){if(e.key=='Escape')closeSetup();return}if(cur>=0){if(e.key=='Escape')closeDlg();return}if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;const i=['1','2','3','4','5','6','7','8','9','0'].indexOf(e.key),j=i<0?['Minus','Equal'].indexOf(e.code):-1,n=i>=0?i:j>=0?10+j:-1;if(n>=0){pick(n);if(slots[n])launch(n)}});
+addEventListener('contextmenu',e=>{if(!e.target.matches('input'))e.preventDefault()});
+// messaggi dall'app
+const slotAt=(x,y)=>{const e=document.elementFromPoint(x,y),k=e&&e.closest('.key');return k?+k.dataset.i:-1};
+window.IU={state(o){slots=Array.from({length:N},(_,i)=>o.slots[i]||null);$('pin').setAttribute('aria-pressed',!!o.pin);autoOn=!!o.auto;if(o.profilo){const l=o.profilo.lingua!==prof.lingua;applyProf(o.profilo);if(l&&!inSetup())applyLang(prof.lingua)}render()},
+ openSetup(){if(!inSetup())openSetup()},setupSaved(o){if(o.ok){closeSetup();say(T.ssaved)}else $('serr').textContent=o.error},
+ picked(o){if(cur<0)return;$('link').value=o.link;$('name').value=o.name;$('err').textContent=''},
+ saved(o){if(o.ok){pick(o.i);closeDlg();say(T.saved+'M'+(o.i+1))}else $('err').textContent=o.error},
+ say(o){say(o.text,o.err)},
+ hover(x,y){const i=slotAt(x,y);keys.forEach((k,j)=>k.classList.toggle('drop',j==i))},
+ drop(x,y,links){keys.forEach(k=>k.classList.remove('drop'));let i=slotAt(x,y);if(i<0||(slots[i]&&links.length>1))i=slots.findIndex(s=>!s);if(i<0){say(T.full,true);return}if(slots[i])openDlg(i,links[0].link,links[0].name);else send('drop',{i,links:links.map(l=>l.link)})}};
+applyProf(prof);applyLang(prof.lingua);send('ready');
+</script></body></html>
