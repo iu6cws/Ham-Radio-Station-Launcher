@@ -159,6 +159,7 @@ final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
             } catch {
                 js("IU.setupSaved(\(Self.json(["ok": false, "error": nonSalvo(error.localizedDescription)] as [String: Any])))")
             }
+        case "kofi": apriKofi(nil)
         case "pin":
             UserDefaults.standard.set((o["on"] as? NSNumber)?.boolValue ?? false, forKey: "pin")
             applicaPin(); mandaStato()
@@ -313,6 +314,8 @@ final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
     func nonSalvo(_ e: String) -> String {
         tr("Non riesco a salvare", "I can't save", "Nu pot salva") + ": " + e
     }
+    /// Pagina "Buy me a Coffee" di IU6CWS (offerta volontaria).
+    @objc func apriKofi(_ s: Any?) { NSWorkspace.shared.open(URL(string: "https://ko-fi.com/iu6cws")!) }
     @objc func apriSetup(_ s: Any?) { js("IU.openSetup()") }
     func avvisaErrore() {
         if let e = archivio.errore { avvisa(nonSalvo(e), errore: true) }
@@ -339,6 +342,7 @@ final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
         menu("Avvio Stazione", [
             (tr("Informazioni su Avvio Stazione", "About Avvio Stazione", "Despre Avvio Stazione"), #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
             ("Setup…", #selector(apriSetup(_:)), ","),
+            ("☕ Buy me a Coffee…", #selector(apriKofi(_:)), ""),
             (tr("Nascondi", "Hide", "Ascunde"), #selector(NSApplication.hide(_:)), "h"),
             (tr("Esci", "Quit", "Ieșire"), #selector(NSApplication.terminate(_:)), "q")])
         menu(tr("Composizione", "Edit", "Editare"), [

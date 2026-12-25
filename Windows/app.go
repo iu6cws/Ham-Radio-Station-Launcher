@@ -228,6 +228,10 @@ func (a *App) Invia(testo string) {
 			return
 		}
 		a.esegui("setupSaved", m{"ok": true})
+	case "kofi": // pagina "Buy me a Coffee" di IU6CWS (offerta volontaria)
+		if err := lancia(Destinazione{Web: "https://ko-fi.com/iu6cws"}, true); err != nil {
+			a.avvisa(err.Error(), true)
+		}
 	case "pin":
 		a.fin.Pin = o.On
 		runtime.WindowSetAlwaysOnTop(a.ctx, o.On)

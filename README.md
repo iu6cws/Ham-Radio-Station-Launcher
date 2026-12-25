@@ -15,6 +15,7 @@
 - **Station setup** – callsign (portable calls like `IU6CWS/P` too), operator name, QTH, locator, altitude, radio and antennas.
 - **Three languages** – Italian, English and Romanian.
 - **Open when the computer starts** and **Always on top** options.
+- **☕ Buy me a Coffee** button (Ko-fi) next to Setup.
 - **Private** – no accounts, no tracking: your keys and station data stay in small files on your computer.
 
 ![Station setup](docs/setup.png)
@@ -23,9 +24,9 @@
 
 From the [Releases](../../releases) page:
 
-- **macOS (Apple Silicon, macOS 13+)**: download `AvvioStazione-1.2.0-macOS-arm64.zip`, unzip it and drag **Avvio Stazione IU6CWS.app** to Applications.
+- **macOS (Apple Silicon, macOS 13+)**: download `AvvioStazione-1.3.0-macOS-arm64.zip`, unzip it and drag **Avvio Stazione IU6CWS.app** to Applications.
   The app is not notarized. If macOS blocks it the first time, open *System Settings → Privacy & Security* and choose *Open Anyway* (or run `xattr -dr com.apple.quarantine "/Applications/Avvio Stazione IU6CWS.app"`).
-- **Windows 10/11 x64**: download `AvvioStazione-1.2.0-Windows-x64.zip`, unzip it and run `Avvio Stazione IU6CWS.exe`. No installation needed.
+- **Windows 10/11 x64**: download `AvvioStazione-1.3.0-Windows-x64.zip`, unzip it and run `Avvio Stazione IU6CWS.exe`. No installation needed.
   SmartScreen may warn because the program is not signed: choose *More info → Run anyway*. It needs the Microsoft WebView2 runtime, normally already installed.
 
 ## First steps
