@@ -1,5 +1,7 @@
 # Ham Radio Station Launcher (Avvio Stazione IU6CWS) — macOS & Windows
 
+▶️ **Video:** https://youtu.be/Iw5EXbY-dMk
+
 **Launch all your station software from one 3D radio front panel.** Twelve memory keys (M1–M12), your callsign in raised 3D letters, a UTC clock and your call scrolling in Morse code.
 
 ✨ **Made with AI Claude by IU6CWS**
