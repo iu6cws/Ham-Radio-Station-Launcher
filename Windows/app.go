@@ -111,7 +111,7 @@ func (a *App) tr(it, en, ro string) string {
 }
 
 func (a *App) titolo() string {
-	return a.tr("Avvio Stazione", "Station Launcher", "Pornire Stație") + " " + a.prof.Nominativo
+	return strings.TrimSpace(a.tr("Avvio Stazione", "Station Launcher", "Pornire Stație") + " " + a.prof.Nominativo)
 }
 
 func js(v any) string { b, _ := json.Marshal(v); return string(b) }

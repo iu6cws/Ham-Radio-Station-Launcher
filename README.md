@@ -12,7 +12,7 @@
 - **Status LEDs** – green when the app is running, red when it can't be found. Pressing the key of an open app brings it to the front.
 - **Four ways to launch** – click the key, press `1`–`9`, `0` and the two keys after it, turn the VFO knob and press it, or use **Launch all** to start the whole station.
 - **Easy to fill** – drag apps onto the panel, pick them with *Choose app…*, or type a path, an app name or a web address.
-- **Station setup** – callsign (portable calls like `IU6CWS/P` too), operator name, QTH, locator, altitude, radio and antennas.
+- **Station setup** – callsign (portable calls like `N0CALL/P` too), operator name, QTH, locator, altitude, radio and antennas.
 - **Three languages** – Italian, English and Romanian.
 - **Open when the computer starts** and **Always on top** options.
 - **Radio panel (new in 2.0.0, Mac)** – one Hamlib `rigctld` server per radio, so MacLoggerDX, WSJT-X and other programs share the same CAT port. Frequency, mode, S-meter and connected programs at a glance.
@@ -37,9 +37,10 @@ From the [Releases](../../releases) page. The Radio panel needs version 2.0.0 or
 
 ## First steps
 
-1. Press **Setup** (`⌘,` on Mac, `Ctrl+,` on Windows), choose your language and enter your callsign and QTH: the panel starts with the author's data.
+1. Press **Setup** (`⌘,` on Mac, `Ctrl+,` on Windows), choose your language and enter your callsign and QTH. At the first start Setup opens by itself and is empty: the data is yours.
 2. Click an empty key and choose an app, or drag apps onto the panel.
 3. Right-click a key to edit, move or remove it.
+4. On the Mac, press **Radio** and then **Add radio** to add your radios: model, serial port and speed.
 
 ## Build from source
 
@@ -74,7 +75,7 @@ Data is kept in `~/Library/Application Support/Avvio Stazione IU6CWS` on Mac and
 
 ## Author
 
-Damian, **IU6CWS** – Cupello (JN72ib), Italy. 73!
+**IU6CWS** – 73!
 
 - 🌐 QRZ.com: [qrz.com/db/IU6CWS](https://www.qrz.com/db/IU6CWS)
 - ▶️ YouTube: [Radio Station IU6CWS](https://www.youtube.com/@RadioStationIU6CWS)
@@ -83,7 +84,7 @@ Damian, **IU6CWS** – Cupello (JN72ib), Italy. 73!
 
 ## License
 
-© 2026 Damian, IU6CWS (Cupello, Italy – JN72ib). PolyForm Noncommercial 1.0.0 – free for personal, amateur radio and other non-commercial use; commercial use only with the author's written permission. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+© 2026 IU6CWS. PolyForm Noncommercial 1.0.0 – free for personal, amateur radio and other non-commercial use; commercial use only with the author's written permission. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
 App names and icons shown on the keys belong to their respective owners.
 

@@ -167,7 +167,7 @@ function lcd(r){const s=r.stato;
  return `<div class="fr">${cifre('--.---.---')}</div><div class="msg">${esc(a)}${b?`<small>${esc(b)}</small>`:''}</div>`}
 const visto={};
 function disegna(){
- $('call').textContent=ST.nominativo||'';
+ $('call').textContent=ST.nominativo||'CQ DX';
  const l=$('lista');
  if(!ST.radio.length){l.innerHTML=`<div class="vuota">${t('vuota')}</div>`;for(const k in visto)delete visto[k];return}
  l.querySelector('.vuota')?.remove();

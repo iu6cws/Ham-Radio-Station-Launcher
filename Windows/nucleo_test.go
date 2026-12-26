@@ -49,7 +49,7 @@ func TestNucleo(t *testing.T) {
 	eq("rovinato", esiste(filepath.Join(dir, "x", "pulsanti.rovinato.json")), true)
 
 	fp := filepath.Join(dir, "profilo.json")
-	eq("iniziale", leggiProfilo(fp).Nominativo, "IU6CWS")
+	eq("iniziale", leggiProfilo(fp).Nominativo, "")
 	p := Profilo{Lingua: "ro", Nominativo: " yo2lfn/p ", QTH: "Timișoara", Locatore: "kn05QR", Altitudine: "90"}.pulito()
 	eq("call", p.Nominativo, "YO2LFN/P")
 	eq("loc", p.Locatore, "KN05qr")

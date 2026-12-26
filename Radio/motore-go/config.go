@@ -60,10 +60,7 @@ func nuovoCodice() string {
 }
 
 func configIniziale() Config {
-	return Config{Lingua: "it", Nominativo: "IU6CWS", Radio: []Radio{
-		{ID: "r1", Nome: "FTDX101MP", Modello: 1044, ModNome: "Yaesu FTDX-101MP", Baud: 38400, Tcp: 4532, Auto: true},
-		{ID: "r2", Nome: "IC-7300", Modello: 3073, ModNome: "Icom IC-7300", Baud: 19200, Tcp: 4534, Auto: true, LineeOff: true},
-	}}
+	return Config{Lingua: "it", Radio: []Radio{}} // le radio le aggiunge chi usa l'app
 }
 
 func leggiConfig(dir string) (Config, error) {

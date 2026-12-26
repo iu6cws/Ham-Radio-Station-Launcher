@@ -29,7 +29,7 @@ try! Data("[{\"name\":\"V\",\"link\":\"/v\"},null,null,null,null,null,null,null,
 let v = Archivio(file: f)
 eq(v.slot.count, 12, "vecchio file da 10"); eq(v.slot[9]?.name, "Z", "vecchio M10"); eq(v.slot[11], nil, "nuovo M12")
 let fp = URL(fileURLWithPath: tmp + "/d/profilo.json")
-eq(Profilo.leggi(fp).nominativo, "IU6CWS", "profilo iniziale")
+eq(Profilo.leggi(fp).nominativo + Profilo.leggi(fp).nome + Profilo.leggi(fp).qth + Profilo.leggi(fp).locatore, "", "profilo iniziale vuoto")
 let q = Profilo(pagina: ["lingua": "ro", "nominativo": " yo2lfn/p ", "nome": " Ion ", "qth": "Timișoara", "locatore": "kn05QR", "altitudine": "90"])
 eq(q.nominativo, "YO2LFN/P", "nominativo"); eq(q.locatore, "KN05qr", "locatore"); eq(q.nome, "Ion", "nome")
 try! q.salva(fp); eq(Profilo.leggi(fp), q, "salva e rileggi")

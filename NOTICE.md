@@ -1,6 +1,6 @@
 # Notice
 
-Copyright (c) 2026 Damian IU6CWS - https://github.com/iu6cws
+Copyright (c) 2026 IU6CWS - https://github.com/iu6cws
 
 **Avvio Stazione IU6CWS (Ham Radio Station Launcher)** is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 

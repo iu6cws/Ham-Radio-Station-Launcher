@@ -196,7 +196,7 @@ type Profilo struct {
 }
 
 func profiloIniziale() Profilo {
-	return Profilo{Lingua: linguaSistema(), Nominativo: "IU6CWS", Nome: "Damian", QTH: "Cupello", Locatore: "JN72ib", Altitudine: "330"}
+	return Profilo{Lingua: linguaSistema()} // il resto lo scrive chi usa l'app, nel Setup
 }
 
 func linguaNota(l string) bool { return l == "it" || l == "en" || l == "ro" }
@@ -214,9 +214,6 @@ func (p Profilo) pulito() Profilo {
 		p.Lingua = "en"
 	}
 	p.Nominativo = taglia(reNonCall.ReplaceAllString(strings.ToUpper(p.Nominativo), ""), 12)
-	if p.Nominativo == "" {
-		p.Nominativo = "IU6CWS"
-	}
 	p.Nome, p.QTH = taglia(p.Nome, 30), taglia(p.QTH, 40)
 	p.Radio, p.Antenne = taglia(p.Radio, 40), taglia(p.Antenne, 40)
 	p.Locatore = strings.TrimSpace(p.Locatore)

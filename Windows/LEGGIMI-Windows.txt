@@ -19,5 +19,5 @@ metti l'exe nella sua cartella definitiva.
 
 I dati sono in %APPDATA%\Avvio Stazione IU6CWS
 
-(c) 2026 Damian IU6CWS - licenza PolyForm Noncommercial 1.0.0
+(c) 2026 IU6CWS - licenza PolyForm Noncommercial 1.0.0
 Made with AI Claude by IU6CWS

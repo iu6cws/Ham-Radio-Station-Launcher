@@ -45,7 +45,10 @@ func TestLsof(t *testing.T) {
 }
 
 func TestControlla(t *testing.T) {
-	c := configIniziale().Radio
+	if len(configIniziale().Radio) != 0 {
+		t.Fatal("la configurazione iniziale deve essere vuota")
+	}
+	c := []Radio{{ID: "a", Nome: "A", Modello: 1044, Tcp: 4532}, {ID: "b", Nome: "B", Modello: 3073, Tcp: 4534}}
 	r := c[1]
 	r.Civ = "0x94"
 	if e := r.controlla(c); e != "" || r.Civ != "94" {

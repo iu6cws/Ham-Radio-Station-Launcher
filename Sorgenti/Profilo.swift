@@ -5,11 +5,11 @@ struct Profilo: Codable, Equatable {
     static let lingue = ["it", "en", "ro"]
 
     var lingua = Profilo.linguaDelMac()
-    var nominativo = "IU6CWS"
-    var nome = "Damian"
-    var qth = "Cupello"
-    var locatore = "JN72ib"
-    var altitudine = "330"
+    var nominativo = ""     // vuoto: al primo avvio si apre il Setup
+    var nome = ""
+    var qth = ""
+    var locatore = ""
+    var altitudine = ""
     var radio = ""
     var antenne = ""
 
@@ -45,7 +45,6 @@ struct Profilo: Codable, Equatable {
         }
         if !Self.lingue.contains(p.lingua) { p.lingua = "en" }
         p.nominativo = String(p.nominativo.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "/") }.prefix(12))
-        if p.nominativo.isEmpty { p.nominativo = "IU6CWS" }
         p.nome = taglia(p.nome, 30)
         p.qth = taglia(p.qth, 40)
         let l = p.locatore.trimmingCharacters(in: .whitespaces)

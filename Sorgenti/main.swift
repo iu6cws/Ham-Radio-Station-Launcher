@@ -59,7 +59,8 @@ final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         default: return en
         }
     }
-    var titolo: String { tr("Avvio Stazione", "Station Launcher", "Pornire Stație") + " " + profilo.nominativo }
+    var titolo: String { tr("Avvio Stazione", "Station Launcher", "Pornire Stație")
+        + (profilo.nominativo.isEmpty ? "" : " " + profilo.nominativo) }
 
     // MARK: avvio
 
