@@ -9,9 +9,15 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
+
+	"iu6cws/rigctlserver/rete"
 )
+
+// maxRadio: i posti del pannello.
+const maxRadio = 5
 
 // Radio è un profilo: una radio, la sua porta seriale e la porta TCP del server.
 type Radio struct {
@@ -106,6 +112,8 @@ func (r *Radio) controlla(altre []Radio) string {
 		return "e_modello"
 	case r.Tcp < 1024 || r.Tcp > 65535:
 		return "e_tcp"
+	case slices.Contains(rete.Porte, r.Tcp):
+		return "e_tcpriservata"
 	case r.Baud < 0 || r.Baud > 1000000:
 		return "e_baud"
 	case r.Civ != "" && !reCiv.MatchString(r.Civ):

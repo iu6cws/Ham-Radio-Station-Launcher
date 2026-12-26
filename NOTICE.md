@@ -38,8 +38,11 @@ These parts are not the author's work and keep their own licenses; the PolyForm 
 
 ## Third-party components (macOS version)
 
-- **rigctld** (Hamlib) - GPL 2.0 or later, library LGPL 2.1 or later - https://github.com/Hamlib/Hamlib .
-  Separate program, not part of these sources: `Compila.command` copies it, with **libusb** (LGPL 2.1 or later), from the WSJT-X installed on your Mac.
+- **rigctld** (Hamlib 4.7.2) - GPL 2.0 or later, library LGPL 2.1 or later - https://github.com/Hamlib/Hamlib
+- **libusb** 1.0.27 - LGPL 2.1 or later - https://github.com/libusb/libusb
+
+  `rigctld` is a separate program, included in the Mac package together with libusb. License texts are in `Radio/hamlib` and in the app
+  (`Contents/Resources/Hamlib`). The complete corresponding source code is published with each release as `Hamlib-4.7.2-libusb-1.0.27-sources.tar.gz`.
 - **purego** - Apache License 2.0 - https://github.com/ebitengine/purego
 - **go-webview2**, **go-winloader** (Rigctl Client for Windows) - MIT / ISC License - https://github.com/jchv
 - **Go standard library** - Copyright The Go Authors - BSD 3-Clause License

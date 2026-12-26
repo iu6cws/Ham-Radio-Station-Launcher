@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"os/exec"
 	"testing"
 	"time"
@@ -116,5 +117,18 @@ func TestAbbinaAudio(t *testing.T) {
 	}
 	if g := abbinaAudio("02240000", v, false); g != "" {
 		t.Fatal(g)
+	}
+}
+
+func TestRigctldCheNonParte(t *testing.T) {
+	d := t.TempDir()
+	rotto, buono := d+"/rotto", d+"/buono"
+	os.WriteFile(rotto, []byte("#!/bin/sh\nexit 134\n"), 0o755)
+	os.WriteFile(buono, []byte("#!/bin/sh\necho 'rigctld Hamlib 4.7.2'\n"), 0o755)
+	if got := trovaRigctld(rotto); got == rotto {
+		t.Fatal("scelto un rigctld che non parte")
+	}
+	if got := trovaRigctld(buono); got != buono {
+		t.Fatalf("scelto %q", got)
 	}
 }

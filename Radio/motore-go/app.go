@@ -449,6 +449,10 @@ func (a *App) salvaRadio(n Radio) (any, error) {
 		return nil, errors.New(e)
 	}
 	s := a.servizi[n.ID]
+	if s == nil && len(a.cfg.Radio) >= maxRadio {
+		a.mu.Unlock()
+		return nil, errors.New("e_max")
+	}
 	if s == nil {
 		n.ID = "r" + strconv.FormatInt(time.Now().UnixNano(), 36)
 		s = &Servizio{app: a, cfg: n, st: Stato{Fase: "spento"}}

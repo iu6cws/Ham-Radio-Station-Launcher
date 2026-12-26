@@ -23,21 +23,30 @@ APP="$TMP/$NOME"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 echo "Compilo..."
 xcrun swiftc -O -swift-version 5 -target arm64-apple-macos13.0 Sorgenti/*.swift \
-  -framework Cocoa -framework WebKit -o "$APP/Contents/MacOS/AvvioStazione"
+  -framework Cocoa -framework WebKit -framework UserNotifications -o "$APP/Contents/MacOS/AvvioStazione"
 cp Radio/motore/rigctl-motore "$APP/Contents/MacOS/"
 cp Risorse/Info.plist "$APP/Contents/"
 cp Risorse/index.html Risorse/AppIcon.icns LICENSE NOTICE.md "$APP/Contents/Resources/"
 # rigctld (Hamlib) arriva da WSJT-X: copiato qui, l'app funziona anche se poi togli WSJT-X.
 W="/Applications/wsjtx.app/Contents"
+SORG="Radio/hamlib-sorgenti/Hamlib-4.7.2-libusb-1.0.27-sources.tar.gz"
 if [ "$RELEASE" = "release" ]; then
-  # Nel pacchetto pubblico rigctld non c'e' (ha una licenza sua, GPL): l'app usa quello di WSJT-X o di Homebrew.
-  rmdir "$APP/Contents/Frameworks"
-elif [ -f "$W/MacOS/rigctld-wsjtx" ] && [ -f "$W/Frameworks/libusb-1.0.0.dylib" ]; then
+  # Hamlib e' GPL/LGPL: si pubblica solo insieme ai sorgenti esatti di questi due file.
+  impronta() { shasum -a 256 "$1" 2>/dev/null | cut -c1-64; }
+  if [ "$(impronta "$W/MacOS/rigctld-wsjtx")" != "9d5866e0dcc46c59d1c07da44341df50650a5b2009cfba56d06f7e64d12c555b" ] ||
+     [ "$(impronta "$W/Frameworks/libusb-1.0.0.dylib")" != "22ed249bcae6b51190bcbbc6753f346d0dc8aad72bff5b0bf192a9f6127ba1ce" ]; then
+    echo "WSJT-X e' cambiato o manca: il suo Hamlib non corrisponde piu' ai sorgenti in Radio/hamlib-sorgenti."
+    echo "Prima di pubblicare vanno aggiornati i sorgenti e Radio/hamlib/README.txt."; exit 1
+  fi
+  [ -f "$SORG" ] || { echo "Mancano i sorgenti di Hamlib: $SORG"; exit 1; }
+fi
+if [ -f "$W/MacOS/rigctld-wsjtx" ] && [ -f "$W/Frameworks/libusb-1.0.0.dylib" ]; then
   cp "$W/MacOS/rigctld-wsjtx" "$APP/Contents/MacOS/rigctld"
   cp "$W/Frameworks/libusb-1.0.0.dylib" "$APP/Contents/Frameworks/"
   chmod u+w "$APP/Contents/MacOS/rigctld" "$APP/Contents/Frameworks/libusb-1.0.0.dylib"
   codesign --force --sign - "$APP/Contents/Frameworks/libusb-1.0.0.dylib"
   codesign --force --sign - "$APP/Contents/MacOS/rigctld"
+  mkdir -p "$APP/Contents/Resources/Hamlib"; cp Radio/hamlib/*.txt "$APP/Contents/Resources/Hamlib/"
 else
   rmdir "$APP/Contents/Frameworks"
   echo "WSJT-X non trovato in Applicazioni: l'app cerchera' un rigctld gia' installato."
@@ -52,6 +61,7 @@ if [ "$RELEASE" = "release" ]; then
   V="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")"
   D="build/Release-$V"; mkdir -p "$D"
   ditto -c -k --norsrc --keepParent "$APP" "$D/AvvioStazione-$V-macOS-arm64.zip"
+  cp "$SORG" "$D/"
   echo "OK FINITO: $D/AvvioStazione-$V-macOS-arm64.zip"
   open "$D"
   exit 0

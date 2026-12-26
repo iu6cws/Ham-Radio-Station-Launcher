@@ -8,16 +8,25 @@ L'app finita è in `build/`; puoi trascinarla in Applicazioni.
 
 Per le radio serve WSJT-X in Applicazioni: `Compila.command` copia da lì `rigctld` (Hamlib). Poi WSJT-X si può anche togliere.
 
-Per il pacchetto da pubblicare: `bash Compila.command release` (senza `rigctld`, che ha una licenza sua).
+Per il pacchetto da pubblicare: `bash Compila.command release`. Contiene anche `rigctld` di Hamlib 4.7.2, quindi chi installa l'app non deve aggiungere altro (macOS 14.4 o successivo per le radio).
+Hamlib ha una licenza sua (GPL/LGPL): nella release va sempre allegato anche `Hamlib-4.7.2-libusb-1.0.27-sources.tar.gz`. Lo script si ferma se il WSJT-X installato non corrisponde a quei sorgenti.
 
 ## I due pannelli
 - **App** (⌘1): i 12 pulsanti.
-- **Radio** (⌘2, o pulsante "Radio"): un server `rigctld` per ogni radio, con frequenza, modo, S-meter e programmi collegati.
-  Il display del pannello App mostra le frequenze delle radio attive.
+- **Radio** (⌘2, o pulsante "Radio"): fino a 5 radio, con un server `rigctld` per ognuna, con frequenza, modo, S-meter e programmi collegati.
+  Il display del pannello App mostra le frequenze delle radio attive, due alla volta.
 - Lingua e nominativo si scelgono una volta sola, nel Setup.
 - Il pulsante rosso nasconde la finestra e i server restano attivi: clic sull'icona nel Dock per riaprirla. **Esci** (⌘Q) ferma tutto.
 - Sostituisce l'app Rigctl Server e usa le sue impostazioni (`~/Library/Application Support/Rigctl Server IU6CWS`). Le due app non vanno usate insieme.
 - Per usare le radio da un PC Windows: **PC in rete** sul Mac e `Radio/Client-Windows/Rigctl Client IU6CWS.exe` sul PC.
+
+## Aggiornamenti
+- L'app controlla le release su GitHub all'avvio e ogni 6 ore; a mano: menu Avvio Stazione > Cerca aggiornamenti.
+- Se c'è una versione nuova avvisa, la scarica e la installa quando esci, oppure subito con "Installa e riavvia" (mai in trasmissione).
+- Prima di installare controlla impronta SHA-256, firma, nome e versione. L'app sostituita resta in
+  `~/Library/Application Support/Avvio Stazione IU6CWS/Versione precedente`; il risultato è in `aggiornamento.log` nella stessa cartella.
+- Si spegne in Setup: "Scarica e installa da sola le nuove versioni". In quel caso avvisa soltanto.
+- Per pubblicare un aggiornamento: tag `v` + versione di `Info.plist`, e il file `AvvioStazione-<versione>-macOS-arm64.zip` creato da `Compila.command release`.
 
 ## Usare
 - **Aggiungere**: clic su un pulsante vuoto, poi scrivi il link o premi "Scegli app…". Puoi anche trascinare le app dal Finder sul pannello.

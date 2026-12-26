@@ -15,10 +15,11 @@
 - **Station setup** – callsign (portable calls like `N0CALL/P` too), operator name, QTH, locator, altitude, radio and antennas.
 - **Three languages** – Italian, English and Romanian.
 - **Open when the computer starts** and **Always on top** options.
-- **Radio panel (new in 2.0.0, Mac)** – one Hamlib `rigctld` server per radio, so MacLoggerDX, WSJT-X and other programs share the same CAT port. Frequency, mode, S-meter and connected programs at a glance.
+- **Radio panel (Mac)** – up to 5 radios, with one Hamlib `rigctld` server each, so MacLoggerDX, WSJT-X and other programs share the same CAT port. Frequency, mode, S-meter and connected programs at a glance.
 - **Radio from a Windows PC** – *Rigctl Client* brings audio, PTT and CAT of a radio to a PC on the home network, for voice or WSJT-X. Start with low power and check the ALC.
+- **Automatic updates (Mac, from 2.2.0)** – checks the GitHub releases, notifies you, downloads the new version and installs it when you quit. Every download is verified (SHA-256, signature, version) and the option can be turned off in Setup.
 - **☕ Buy me a Coffee** button (Ko-fi) next to Setup.
-- **Private** – no accounts, no tracking: your keys and station data stay in small files on your computer.
+- **Private** – no accounts, no tracking (the Mac app only asks GitHub for the latest version): your keys and station data stay in small files on your computer.
 
 ![Station setup](docs/setup.png)
 
@@ -29,7 +30,7 @@
 From the [Releases](../../releases) page. The Radio panel needs version 2.0.0 or later.
 
 - **macOS (Apple Silicon, macOS 13+)**: download `AvvioStazione-…-macOS-arm64.zip`, unzip it and drag **Avvio Stazione IU6CWS.app** to Applications.
-  The Radio panel uses `rigctld` from Hamlib: install [WSJT-X](https://wsjt.sourceforge.io/wsjtx.html) in Applications, or run `brew install hamlib`.
+  Hamlib is included: nothing else to install for the Radio panel, which needs macOS 14.4 or later (on macOS 13 run `brew install hamlib`).
   The app is not notarized. If macOS blocks it the first time, open *System Settings → Privacy & Security* and choose *Open Anyway* (or run `xattr -dr com.apple.quarantine "/Applications/Avvio Stazione IU6CWS.app"`).
 - **Windows 10/11 x64**: download `AvvioStazione-…-Windows-x64.zip`, unzip it and run `Avvio Stazione IU6CWS.exe`. No installation needed.
   SmartScreen may warn because the program is not signed: choose *More info → Run anyway*. It needs the Microsoft WebView2 runtime, normally already installed.
@@ -66,6 +67,7 @@ The `.exe` is created in `Windows/build/`.
 |---|---|
 | `Risorse/index.html` | The whole panel: graphics, knob, clock, Morse, languages (shared by both versions) |
 | `Sorgenti/` | macOS app in Swift: window, launching, icons, login item |
+| `Radio/hamlib/` | Licenses of Hamlib and libusb, included in the Mac package |
 | `Radio/motore-go/` | Radio engine in Go: `rigctld` servers, network audio, Windows client (`pc`) |
 | `Windows/` | Windows app in Go (Wails + WebView2) |
 | `Test/` | Tests for links, saved keys and station data |

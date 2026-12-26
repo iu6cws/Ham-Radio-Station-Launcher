@@ -1,5 +1,6 @@
 import Cocoa
 import ServiceManagement
+import UserNotifications
 import WebKit
 
 /// Vista web che accetta app trascinate dal Finder (la pagina da sola non vede i percorsi).
@@ -32,12 +33,18 @@ final class VistaPannello: WKWebView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKNavigationDelegate {
+final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKNavigationDelegate,
+                      UNUserNotificationCenterDelegate {
     var finestra: NSWindow!
     var web: VistaPannello!
     var webRadio: WKWebView!
     var motore: Motore?
     var attivita: NSObjectProtocol?
+    var aggiornamento: Aggiornamento?
+    var orologio: Timer?
+    var riapriDopo = false        // "Installa e riavvia"
+    var inTrasmissione = false
+    var annunciata = ""           // versione già notificata
     let archivio: Archivio
     var icone: [String: String] = [:]
     var profilo: Profilo
@@ -120,6 +127,7 @@ final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                                                          reason: "Server delle radio attivo")
         paginaRadio(tr("Avvio le radio…", "Starting the radios…", "Pornesc radiourile…"))
         preparaRadio()
+        preparaAggiornamento()
     }
 
     @objc func appCambiata(_ n: Notification) { mandaStato() }
@@ -135,7 +143,109 @@ final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         finestra.makeKeyAndOrderFront(nil)
         return true
     }
-    func applicationWillTerminate(_ n: Notification) { motore?.ferma() }
+    func applicationWillTerminate(_ n: Notification) {
+        motore?.ferma()
+        if let a = aggiornamento, a.daInstallare { a.installa(riapri: riapriDopo) }
+    }
+
+    // MARK: aggiornamento
+
+    var versione: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0" }
+    var aggAutomatico: Bool { UserDefaults.standard.object(forKey: "aggiornaDaSola") as? Bool ?? true }
+
+    func preparaAggiornamento() {
+        UNUserNotificationCenter.current().delegate = self
+        let dati = fileProfilo.deletingLastPathComponent()
+        let a = Aggiornamento(Aggiornamento.Impostazioni(app: Bundle.main.bundleURL, identificativo: "it.iu6cws.AvvioStazione",
+                                                         versione: versione, cartella: dati))
+        a.automatico = aggAutomatico
+        a.suCambio = { [weak self] f in self?.aggCambiato(f) }
+        aggiornamento = a
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { a.cerca() }
+        orologio = Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { _ in a.cerca() }
+    }
+
+    func aggCambiato(_ f: Aggiornamento.Fase) {
+        mandaAggiornamento()
+        switch f {
+        case .disponibile(let v):
+            notifica(v, tr("Apri Avvio Stazione per scaricarla.", "Open Avvio Stazione to download it.", "Deschide Avvio Stazione pentru a o descărca."))
+        case .pronto(let v):
+            notifica(v, tr("È già scaricata: si installa quando esci, oppure premi Installa e riavvia.",
+                           "Already downloaded: it installs when you quit, or press Install and restart.",
+                           "Este descărcată: se instalează la ieșire sau apasă Instalează și repornește."))
+        default: break
+        }
+    }
+
+    func mandaAggiornamento() {
+        var o: [String: Any] = ["fase": ""]
+        switch aggiornamento?.fase ?? .nessuno {
+        case .nessuno: break
+        case .disponibile(let v): o = ["fase": "disponibile", "versione": v]
+        case .scarico(let v): o = ["fase": "scarico", "versione": v]
+        case .pronto(let v): o = ["fase": "pronto", "versione": v]
+        case .errore(let e): o = ["fase": "errore", "codice": e]
+        }
+        js("IU.update(\(Self.json(o)))")
+    }
+
+    func notifica(_ v: String, _ testo: String) {
+        if annunciata == v { return }
+        annunciata = v
+        let titolo = tr("Nuova versione", "New version", "Versiune nouă") + " " + v
+        let centro = UNUserNotificationCenter.current()
+        centro.requestAuthorization(options: [.alert, .sound]) { ok, _ in
+            if !ok { return }   // l'avviso resta comunque nel pannello
+            let c = UNMutableNotificationContent()
+            c.title = titolo
+            c.body = testo
+            c.sound = .default
+            centro.add(UNNotificationRequest(identifier: "aggiornamento", content: c, trigger: nil), withCompletionHandler: nil)
+        }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
+    }
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        DispatchQueue.main.async { [weak self] in self?.mostra(radio: false) }
+        completionHandler()
+    }
+
+    func installaOra() {
+        guard let a = aggiornamento, a.daInstallare else { return }
+        if inTrasmissione {
+            avvisa(tr("La radio sta trasmettendo: riprova dopo.", "The radio is transmitting: try again later.", "Radioul emite: încearcă mai târziu."), errore: true)
+            return
+        }
+        riapriDopo = true
+        NSApp.terminate(nil)
+    }
+
+    @objc func cercaAggiornamenti(_ s: Any?) {
+        mostra(radio: false)
+        avvisa(tr("Cerco aggiornamenti…", "Checking for updates…", "Caut actualizări…"))
+        aggiornamento?.cerca { [weak self] ok in
+            guard let s = self else { return }
+            if !ok {
+                s.avvisa(s.tr("Non riesco a controllare: verifica Internet.", "I can't check: verify the Internet connection.", "Nu pot verifica: controlează Internetul."), errore: true)
+            } else if s.aggiornamento?.fase == Aggiornamento.Fase.nessuno {
+                s.avvisa(s.tr("Hai già l'ultima versione", "You have the latest version", "Ai deja ultima versiune") + " (" + s.versione + ")")
+            }
+        }
+    }
+
+    /// Dopo un aggiornamento lo dice una volta sola.
+    func salutaVersione() {
+        let d = UserDefaults.standard, prima = d.string(forKey: "ultimaVersione")
+        d.set(versione, forKey: "ultimaVersione")
+        if let p = prima, Aggiornamento.piuNuova(versione, di: p) {
+            avvisa(tr("Aggiornata alla versione", "Updated to version", "Actualizată la versiunea") + " " + versione)
+        }
+    }
 
     // MARK: radio
 
@@ -232,7 +342,7 @@ final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         guard let o = m.body as? [String: Any], let cmd = o["cmd"] as? String else { return }
         let i = (o["i"] as? NSNumber)?.intValue ?? -1
         switch cmd {
-        case "ready": mandaStato()
+        case "ready": mandaStato(); mandaAggiornamento(); salutaVersione()
         case "launch": avvia(i, davanti: true)
         case "launchAll":
             for k in archivio.slot.indices where archivio.slot[k] != nil && !(aperta(archivio.slot[k]!)) {
@@ -263,6 +373,9 @@ final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                 finestra.title = titolo
                 creaMenu()
                 mandaProfiloRadio()
+                let daSola = (o["agg"] as? NSNumber)?.boolValue ?? true
+                UserDefaults.standard.set(daSola, forKey: "aggiornaDaSola")
+                aggiornamento?.automatico = daSola
                 if let e = impostaAvvio((o["auto"] as? NSNumber)?.boolValue ?? false) {
                     mandaStato()
                     js("IU.setupSaved(\(Self.json(["ok": false, "error": e] as [String: Any])))")
@@ -277,7 +390,12 @@ final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         case "radio": mostra(radio: true)
         case "pannello": mostra(radio: false)
         case "radioPronta": mandaProfiloRadio()
-        case "radioStato": js("IU.radio(\(Self.json(o["radio"] as? [Any] ?? [])))")
+        case "aggScarica": aggiornamento?.scarica()
+        case "aggInstalla": installaOra()
+        case "aggNovita": if let u = aggiornamento?.pagina, u.scheme == "https", u.host == "github.com" { NSWorkspace.shared.open(u) }
+        case "radioStato":
+            inTrasmissione = (o["radio"] as? [[String: Any]] ?? []).contains { ($0["tx"] as? NSNumber)?.boolValue ?? false }
+            js("IU.radio(\(Self.json(o["radio"] as? [Any] ?? [])))")
         case "pin":
             UserDefaults.standard.set((o["on"] as? NSNumber)?.boolValue ?? false, forKey: "pin")
             applicaPin(); mandaStato()
@@ -423,7 +541,7 @@ final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
         let o: [String: Any] = ["slots": s, "pin": UserDefaults.standard.bool(forKey: "pin"),
                                 "profilo": profilo.perPagina, "auto": SMAppService.mainApp.status == .enabled,
-                                "conRadio": true]
+                                "conRadio": true, "agg": aggAutomatico]
         js("IU.state(\(Self.json(o)))")
     }
 
@@ -460,6 +578,7 @@ final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
         menu("Avvio Stazione", [
             (tr("Informazioni su Avvio Stazione", "About Avvio Stazione", "Despre Avvio Stazione"), #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
+            (tr("Cerca aggiornamenti…", "Check for updates…", "Caută actualizări…"), #selector(cercaAggiornamenti(_:)), ""),
             ("Setup…", #selector(apriSetup(_:)), ","),
             ("☕ Buy me a Coffee…", #selector(apriKofi(_:)), ""),
             (tr("Nascondi", "Hide", "Ascunde"), #selector(NSApplication.hide(_:)), "h"),

@@ -19,7 +19,7 @@ import (
 	"iu6cws/rigctlserver/rete"
 )
 
-const versione = "1.1.1"
+const versione = "2.2.0"
 
 func main() {
 	child := flag.Bool("child", false, "si chiude quando si chiude l'app")

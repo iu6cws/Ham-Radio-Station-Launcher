@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"fmt"
 	"net"
 	"os"
 	"os/exec"
@@ -12,6 +13,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -33,6 +35,25 @@ func comando(nome string) string {
 
 // ---- rigctld ----
 
+// funziona dice se quel rigctld si avvia davvero: quello incluso nell'app vuole macOS 14.4, e altrove si passa al successivo.
+// La risposta buona si ricorda finche' il file non cambia, quella cattiva per un minuto.
+var provati sync.Map
+
+type esito struct {
+	ok     bool
+	quando time.Time
+}
+
+func funziona(p string, s os.FileInfo) bool {
+	k := fmt.Sprint(p, s.Size(), s.ModTime().UnixNano())
+	if v, ok := provati.Load(k); ok && (v.(esito).ok || time.Since(v.(esito).quando) < time.Minute) {
+		return v.(esito).ok
+	}
+	e := esito{reVer.Match(esegui(15*time.Second, p, "--version")), time.Now()}
+	provati.Store(k, e)
+	return e.ok
+}
+
 func trovaRigctld(scelto string) string {
 	var c []string
 	if scelto != "" {
@@ -49,7 +70,7 @@ func trovaRigctld(scelto string) string {
 		c = append(c, h+"/Applications/wsjtx.app/Contents/MacOS/rigctld-wsjtx")
 	}
 	for _, p := range c {
-		if s, err := os.Stat(p); err == nil && !s.IsDir() && s.Mode()&0o111 != 0 {
+		if s, err := os.Stat(p); err == nil && !s.IsDir() && s.Mode()&0o111 != 0 && funziona(p, s) {
 			return p
 		}
 	}

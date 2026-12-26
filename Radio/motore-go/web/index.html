@@ -23,37 +23,47 @@ button,input,select{font:inherit;color:inherit}
 .sub b{display:block;font-size:27px;color:var(--cream)}
 .sub span{display:block;font-size:15px;line-height:22px;color:var(--label);max-width:560px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub .no{color:#ff9d80}
-/* radio */
-#lista{position:absolute;left:36px;right:36px;top:122px;bottom:66px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:544px;gap:18px;overflow-y:auto;padding:4px 4px 10px;scrollbar-width:thin;scrollbar-color:#6b7077 #0000}
-.radio{position:relative;border-radius:16px;padding:16px 18px;background:linear-gradient(180deg,#ffffff12,#fff0 12%),#25282c;box-shadow:inset 0 1.5px 0 #ffffff40,inset 0 -2px 3px #0008,0 0 0 2px #121315,0 8px 12px #0008}
-.capo{display:flex;align-items:center;gap:12px;height:62px}
-.capo h2{font-size:25px;line-height:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.capo p{font-size:14px;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* radio: cinque posti, due larghi sopra e tre sotto */
+#lista{position:absolute;left:40px;right:40px;top:114px;bottom:66px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;gap:14px}
+.radio{grid-column:span 2;position:relative;min-width:0;min-height:0;border-radius:15px;padding:11px 14px 12px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(180deg,#ffffff12,#fff0 12%),#25282c;box-shadow:inset 0 1.5px 0 #ffffff40,inset 0 -2px 3px #0008,0 0 0 2px #121315,0 7px 10px #0008}
+.radio:nth-child(-n+2){grid-column:span 3}
+.capo{flex:none;display:flex;align-items:center;gap:11px;height:44px}
+.capo h2{font-size:21px;line-height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.capo p{font-size:13.5px;line-height:17px;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .capo div{min-width:0;flex:1}
-.led{flex:none;width:14px;height:14px;border-radius:50%;background:#1c2a20;box-shadow:inset 0 1px 2px #000,0 0 0 2px #1a1c1e}
+.led{flex:none;width:13px;height:13px;border-radius:50%;background:#1c2a20;box-shadow:inset 0 1px 2px #000,0 0 0 2px #1a1c1e}
 .attivo .led{background:radial-gradient(circle at 40% 35%,#eafff0,var(--green) 45%,#16a146);box-shadow:0 0 0 2px #1a1c1e,0 0 13px 3px #43ff7f99}
 .attesa .led,.muta .led,.avvio .led{background:var(--amber);box-shadow:0 0 0 2px #1a1c1e,0 0 12px 2px #ffb23e88}
-.pw{flex:none;width:112px;height:50px;border:0;border-radius:10px;font-size:16px;font-weight:700;background:linear-gradient(180deg,#5b6167,#363a3f);box-shadow:inset 0 1.5px 0 #ffffff80,inset 0 -2px 3px #0007,0 6px 0 #17191b,0 9px 9px #000a}
-.pw:active{transform:translateY(5px);box-shadow:inset 0 2px 5px #0009,0 1px 0 #17191b}
+.pw{flex:none;width:92px;height:37px;border:0;border-radius:9px;font-size:15px;font-weight:700;background:linear-gradient(180deg,#5b6167,#363a3f);box-shadow:inset 0 1.5px 0 #ffffff80,inset 0 -2px 3px #0007,0 5px 0 #17191b,0 7px 7px #000a}
+.pw:active{transform:translateY(4px);box-shadow:inset 0 2px 5px #0009,0 1px 0 #17191b}
 .pw.on{background:linear-gradient(180deg,#e2583f,#a52a17)}
-.lcd{position:relative;margin-top:14px;height:226px;border-radius:12px;padding:14px 18px;overflow:hidden;color:var(--amber);background:linear-gradient(180deg,#1c1207,#120b04 60%,#1a1006);box-shadow:inset 0 5px 14px #000,inset 0 0 0 2px #000,0 0 0 4px #17191b,0 1px 0 4px #ffffff30}
+.lcd{flex:1;min-height:0;position:relative;border-radius:11px;padding:10px 14px 8px;overflow:hidden;color:var(--amber);display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#1c1207,#120b04 60%,#1a1006);box-shadow:inset 0 5px 14px #000,inset 0 0 0 2px #000,0 0 0 3px #17191b,0 1px 0 3px #ffffff30}
 .lcd:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(172deg,#ffffff1a 0,#ffffff06 34%,#0000 35%)}
-.fr{display:flex;align-items:flex-end;gap:10px;height:70px;background:none;border:0;color:var(--amber);padding:0;width:100%}
-.fr svg{height:66px;display:block;filter:drop-shadow(0 0 5px #ff9a1c88)}
-.fr i{font:700 17px var(--din)}
+.fr{display:flex;align-items:flex-end;gap:8px;background:none;border:0;color:var(--amber);padding:0;text-align:left}
+.fr svg{height:44px;display:block;filter:drop-shadow(0 0 5px #ff9a1c88)}
+.fr i{font:700 14px var(--din)}
 .fr polygon,.fr circle{fill:#ffb23e12}.fr .on{fill:var(--amber)}
-.info{display:flex;align-items:center;gap:12px;height:32px;margin-top:10px;font-size:18px}
-.info select{appearance:none;-webkit-appearance:none;background:#ffb23e1f;border:1px solid #ffb23e66;border-radius:6px;padding:3px 12px;font-weight:700}
+.info{display:flex;align-items:center;gap:10px;height:26px;font-size:15.5px;white-space:nowrap}
+.info select{appearance:none;-webkit-appearance:none;background:#ffb23e1f;border:1px solid #ffb23e66;border-radius:6px;padding:1px 10px;font-weight:700}
 .info select option{color:#111}
-.rt{margin-left:auto;font-weight:700;border-radius:6px;padding:4px 14px;color:#07210f;background:var(--green)}
+.info b{margin-left:auto}
+.rt{font-weight:700;border-radius:6px;padding:2px 11px;color:#07210f;background:var(--green)}
 .rt.tx{background:var(--red);color:#fff}
-.mt{margin-top:22px}.mt svg{display:block;width:100%;height:44px}
-.msg{position:absolute;left:18px;right:18px;top:92px;font-size:19px;line-height:26px}
-.msg small{display:block;margin-top:6px;font-size:16px;line-height:22px;color:#e0a352}
-.righe{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:9px 16px;font-size:16px;line-height:24px}
-.righe dt{color:var(--label)}.righe dd{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.addr{font:600 16px/24px var(--mono);user-select:text;-webkit-user-select:text}
-.piede{position:absolute;left:18px;right:18px;bottom:18px;display:flex;gap:10px}
+.mt svg{display:block;width:100%;height:32px}
+.radio:nth-child(-n+2) .viva{display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-rows:auto auto;gap:0 14px;align-items:center;align-content:space-evenly;font-size:16.5px}
+.radio:nth-child(-n+2) .viva .fr{grid-area:1/1/2/4}.radio:nth-child(-n+2) .viva .fr svg{height:56px}
+.radio:nth-child(-n+2) .viva .info{display:contents}.radio:nth-child(-n+2) .viva .info b{grid-area:1/4;font-size:19px;white-space:nowrap}.radio:nth-child(-n+2) .viva .rt{grid-area:1/5}
+.radio:nth-child(-n+2) .viva .info select{grid-area:2/1}.radio:nth-child(-n+2) .viva .info span:not(.rt){grid-area:2/2;white-space:nowrap}
+.radio:nth-child(-n+2) .viva .mt{grid-area:2/3/3/6}.radio:nth-child(-n+2) .viva .mt svg{height:auto}
+.msg{font-size:17px;line-height:21px;font-weight:700;margin:auto 0}
+.msg small{display:block;margin-top:5px;font-size:14px;line-height:18px;font-weight:400;color:#e0a352}
+.riga{flex:none;display:flex;gap:12px;align-items:baseline;font-size:14px;line-height:19px;white-space:nowrap}
+.riga span:last-child{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;color:var(--label)}.riga span.si{color:var(--cream)}
+.addr{font:600 14px/19px var(--mono);user-select:text;-webkit-user-select:text}
+.piede{flex:none;display:flex;gap:8px}.piede .tool{height:29px;padding:0 11px;font-size:14px}
+.libero{border:0;color:#b3b7bb;font:inherit;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#ffffff0d,#fff0 40%),#212427}
+.libero:hover{color:#fff;background:linear-gradient(180deg,#ffffff1c,#fff0 40%),#2a2e32}
+.libero svg{width:40px;height:40px}.libero small{font-size:14px;color:#8f949a}
 .tool{height:34px;padding:0 14px;border:0;border-radius:8px;font-size:15px;color:#f0f0ee;white-space:nowrap;background:linear-gradient(180deg,#5b6067,#383c41);box-shadow:inset 0 1px 0 #fff7,0 3px 0 #15171a,0 5px 5px #0009}
 .tool:active{transform:translateY(3px);box-shadow:inset 0 1px 3px #000}
 .tool.go{background:linear-gradient(180deg,#e2583f,#a52a17)}.tool.coffee{background:linear-gradient(180deg,#ffe74d,#f5c900);color:#000;font-weight:700;border-radius:17px}
@@ -61,7 +71,6 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #ffd58f;outline-offset:1px}
 .tools{position:absolute;left:44px;right:48px;bottom:14px;height:40px;display:flex;gap:9px;align-items:center}
 .sig{margin-left:auto;white-space:nowrap;font-size:14px;color:#a3a7ab}
-.vuota{grid-column:1/3;align-self:center;text-align:center;font-size:20px;color:var(--label)}
 /* finestre */
 .veil{position:absolute;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:9}
 .veil.show{display:flex}
@@ -121,15 +130,15 @@ ling:['Lingua','Language','Limbă'],nomi:['Nominativo','Callsign','Indicativ'],p
 incorso:['In uso: {0}','In use: {0}','În uz: {0}'],freqt:['Nuova frequenza in kHz','New frequency in kHz','Frecvență nouă în kHz'],vai:['Imposta','Set','Setează'],
 vuota:['Nessuna radio. Premi «Aggiungi radio».','No radios. Press “Add radio”.','Niciun radio. Apasă „Adaugă radio”.'],usata:['usata da {0}','used by {0}','folosit de {0}'],
 spento:['Server spento','Server off','Server oprit'],avvio:['Avvio…','Starting…','Pornire…'],
-no_rigctld:['Manca rigctld (Hamlib)|Installa WSJT-X in Applicazioni, oppure indica il programma in Setup.','rigctld (Hamlib) is missing|Install WSJT-X in Applications, or set the program in Setup.','Lipsește rigctld (Hamlib)|Instalează WSJT-X în Aplicații sau indică programul în Setup.'],
+no_rigctld:['Manca rigctld (Hamlib)|Installa l’ultima versione di Avvio Stazione, che lo contiene, oppure WSJT-X in Applicazioni.','rigctld (Hamlib) is missing|Install the latest Avvio Stazione, which includes it, or WSJT-X in Applications.','Lipsește rigctld (Hamlib)|Instalează ultima versiune Avvio Stazione, care îl conține, sau WSJT-X în Aplicații.'],
 no_porta:['Porta non scelta|Premi Modifica e scegli la porta seriale della radio.','No port chosen|Press Edit and choose the radio serial port.','Port neales|Apasă Modifică și alege portul serial al radioului.'],
 porta_assente:['Radio non collegata|Accendi la radio o collega il cavo USB: il server parte da solo.','Radio not connected|Turn the radio on or plug in the USB cable: the server starts by itself.','Radio neconectat|Pornește radioul sau conectează cablul USB: serverul pornește singur.'],
 porta_usata:['Porta occupata da {0}|Imposta {0} su Hamlib NET rigctl, o chiudilo: il server parte da solo.','Port in use by {0}|Set {0} to Hamlib NET rigctl, or close it: the server starts by itself.','Port ocupat de {0}|Setează {0} pe Hamlib NET rigctl sau închide-l: serverul pornește singur.'],
 tcp_usata:['Porta del server già usata da {0}|Chiudi {0} o cambia la porta del server in Modifica.','Server port already used by {0}|Close {0} or change the server port in Edit.','Portul serverului e folosit de {0}|Închide {0} sau schimbă portul în Modifică.'],
 non_parte:['rigctld non parte|{0}','rigctld does not start|{0}','rigctld nu pornește|{0}'],caduto:['Il server si è chiuso|Riprovo tra pochi secondi. I motivi sono nel Registro.','The server stopped|Retrying in a few seconds. See the Log for the reason.','Serverul s-a închis|Reîncerc în câteva secunde. Motivul este în Jurnal.'],
 radio_muta:['La radio non risponde|Controlla che sia accesa, la velocità e che la porta sia quella del CAT.','The radio does not answer|Check that it is on, the speed, and that the port is the CAT one.','Radioul nu răspunde|Verifică dacă e pornit, viteza și dacă portul este cel CAT.'],
-e_nome:['Scrivi un nome.','Enter a name.','Scrie un nume.'],e_modello:['Scegli un modello dall’elenco.','Choose a model from the list.','Alege un model din listă.'],e_tcp:['La porta del server va da 1024 a 65535.','The server port must be 1024 to 65535.','Portul serverului: 1024 - 65535.'],
-e_tcpdoppia:['Questa porta del server è già di un’altra radio.','Another radio already uses this server port.','Alt radio folosește deja acest port de server.'],e_portadoppia:['Questa porta seriale è già di un’altra radio.','Another radio already uses this serial port.','Alt radio folosește deja acest port serial.'],
+e_nome:['Scrivi un nome.','Enter a name.','Scrie un nume.'],e_hamlib:['Manca rigctld (Hamlib), quindi l’elenco dei modelli è vuoto. Installa l’ultima versione di Avvio Stazione, oppure WSJT-X in Applicazioni.','rigctld (Hamlib) is missing, so the model list is empty. Install the latest Avvio Stazione, or WSJT-X in Applications.','Lipsește rigctld (Hamlib), deci lista de modele este goală. Instalează ultima versiune Avvio Stazione sau WSJT-X în Aplicații.'],e_modello:['Scegli un modello dall’elenco.','Choose a model from the list.','Alege un model din listă.'],e_tcp:['La porta del server va da 1024 a 65535.','The server port must be 1024 to 65535.','Portul serverului: 1024 - 65535.'],
+e_tcpdoppia:['Questa porta del server è già di un’altra radio.','Another radio already uses this server port.','Alt radio folosește deja acest port de server.'],e_max:['Ci sono già 5 radio: eliminane una per aggiungerne un’altra.','There are already 5 radios: delete one to add another.','Sunt deja 5 radiouri: șterge unul pentru a adăuga altul.'],e_tcpriservata:['Questa porta è riservata a «PC in rete»: scegline un’altra, per esempio 4542.','This port is reserved for “Network PC”: choose another, for example 4542.','Acest port este rezervat pentru „PC în rețea”: alege altul, de exemplu 4542.'],e_portadoppia:['Questa porta seriale è già di un’altra radio.','Another radio already uses this serial port.','Alt radio folosește deja acest port serial.'],
 e_baud:['Velocità non valida.','Invalid speed.','Viteză nevalidă.'],e_civ:['L’indirizzo CI-V è di due cifre, per esempio 94.','The CI-V address has two digits, for example 94.','Adresa CI-V are două cifre, de exemplu 94.'],e_porta:['Scegli prima la porta seriale.','Choose the serial port first.','Alege mai întâi portul serial.'],
 e_freq:['Frequenza non valida.','Invalid frequency.','Frecvență nevalidă.'],e_tx:['La radio sta trasmettendo.','The radio is transmitting.','Radioul emite.'],e_rifiuto:['La radio ha rifiutato il comando.','The radio refused the command.','Radioul a refuzat comanda.'],
 e_spento:['La radio non è collegata.','The radio is not connected.','Radioul nu este conectat.'],e_rigctld:['Questo file non è un programma.','This file is not a program.','Acest fișier nu este un program.'],e_dati:['Operazione non riuscita.','Operation failed.','Operația a eșuat.'],
@@ -148,42 +157,45 @@ function cifre(s){let x=0,o='';for(const c of s){if(c=='.'){o+=`<circle class="o
  for(const g in PG)o+=`<polygon class="${(SEG[c]||'').includes(g)?'on':''}" transform="translate(${x})" points="${PG[g]}"/>`;x+=36}
  return `<svg viewBox="0 0 ${x} 60" aria-hidden="true"><g transform="skewX(-4) translate(3)">${o}</g></svg>`}
 function freqTxt(f){if(!f)return '--.---.---';const h=String(Math.round(f)).padStart(8,' ');return h.slice(0,-6)+'.'+h.slice(-6,-3)+'.'+h.slice(-3)}
-function strumento(s){const tx=s.tx,n=40,W=480;let q=null,v='';
- if(tx&&s.po!=null){q=s.po;v='PO '+Math.round(s.po*100)+'%'}
- else if(!tx&&s.s!=null){q=s.s<=0?Math.max(0,(s.s+54)/54*.6):Math.min(1,.6+s.s/60*.4);v=s.s>0?'S9+'+Math.round(s.s):'S'+Math.max(0,Math.round(9+s.s/6))}
- let o='';for(let i=0;i<n;i++){const on=q!=null&&i/n<q;o+=`<rect x="${i*10}" y="0" width="7.5" height="16" rx="1" fill="${on?(i/n>=.6||tx?'#ff6a45':'#ffb23e'):'#ffb23e16'}"/>`}
- const sc=tx?[[0,'0'],[.5,'50'],[1,'100%']]:[[1/9*.6,'1'],[3/9*.6,'3'],[5/9*.6,'5'],[7/9*.6,'7'],[.6,'9'],[.6+.4/3,'+20'],[.6+.8/3,'+40'],[1,'+60']];
- for(const[a,b]of sc)o+=`<text x="${Math.min(a*400,392)}" y="36" text-anchor="middle" font-size="14" fill="#e0a352">${b}</text>`;
- return `<svg viewBox="-6 0 ${W+6} 42">${o}<text x="479" y="14" text-anchor="end" font-size="16" font-weight="700" fill="#ffb23e">${v}</text></svg>`}
+function valore(s){return s.tx?(s.po!=null?'PO '+Math.round(s.po*100)+'%':''):s.s==null?'':s.s>0?'S9+'+Math.round(s.s):'S'+Math.max(0,Math.round(9+s.s/6))}
+function strumento(s){const tx=s.tx,n=40;let q=null;
+ if(tx&&s.po!=null)q=s.po;else if(!tx&&s.s!=null)q=s.s<=0?Math.max(0,(s.s+54)/54*.6):Math.min(1,.6+s.s/60*.4);
+ let o='';for(let i=0;i<n;i++){const on=q!=null&&i/n<q;o+=`<rect x="${i*10}" y="0" width="7.5" height="17" rx="1" fill="${on?(i/n>=.6||tx?'#ff6a45':'#ffb23e'):'#ffb23e16'}"/>`}
+ const sc=tx?[[.02,'0'],[.5,'50'],[.95,'100%']]:[[1/9*.6,'1'],[3/9*.6,'3'],[5/9*.6,'5'],[7/9*.6,'7'],[.6,'9'],[.6+.4/3,'+20'],[.6+.8/3,'+40'],[.975,'+60']];
+ for(const[a,b]of sc)o+=`<text x="${a*400}" y="38" text-anchor="middle" font-size="16" fill="#e0a352">${b}</text>`;
+ return `<svg viewBox="0 0 412 42">${o}</svg>`}
 const MODI=['LSB','USB','CW','CWR','PKTUSB','PKTLSB','RTTY','RTTYR','AM','FM'];
 const MN={PKTUSB:'DATA-U',PKTLSB:'DATA-L',CWR:'CW-R',RTTYR:'RTTY-R'};
 const indirizzo=r=>(r.lan&&ST.ip?ST.ip:'127.0.0.1')+':'+r.tcp;
 function lcd(r){const s=r.stato;
  if(s.fase=='attivo'){const m=[...MODI];if(s.modo&&!m.includes(s.modo))m.unshift(s.modo);
   return `<button class="fr" data-a="freq" title="${t('freqt')}">${cifre(freqTxt(s.freq))}<i>MHz</i></button>
-  <div class="info"><select data-a="modo" aria-label="Mode">${m.map(x=>`<option value="${esc(x)}"${x==s.modo?' selected':''}>${esc(MN[x]||x)}</option>`).join('')}</select>
-  <span>${s.banda>0?s.banda+' Hz':''}</span><span class="rt ${s.tx?'tx':''}">${s.tx?'TX':'RX'}</span></div><div class="mt">${strumento(s)}</div>`}
+  <div class="mt">${strumento(s)}</div><div class="info"><select data-a="modo" aria-label="Mode">${m.map(x=>`<option value="${esc(x)}"${x==s.modo?' selected':''}>${esc(MN[x]||x)}</option>`).join('')}</select>
+  <span>${s.banda>0?s.banda+' Hz':''}</span><b>${valore(s)}</b><span class="rt ${s.tx?'tx':''}">${s.tx?'TX':'RX'}</span></div>`}
  const [a,b]=t(s.motivo||s.fase,s.chi).split('|');
- return `<div class="fr">${cifre('--.---.---')}</div><div class="msg">${esc(a)}${b?`<small>${esc(b)}</small>`:''}</div>`}
-const visto={};
+ return `<div class="msg">${esc(a)}${b?`<small>${esc(b)}</small>`:''}</div>`}
+const visto={},POSTI=5;
 function disegna(){
  $('call').textContent=ST.nominativo||'CQ DX';
- const l=$('lista');
- if(!ST.radio.length){l.innerHTML=`<div class="vuota">${t('vuota')}</div>`;for(const k in visto)delete visto[k];return}
- l.querySelector('.vuota')?.remove();
- const ids=ST.radio.map(r=>r.id);
- [...l.children].forEach(e=>{if(!ids.includes(e.dataset.id)){delete visto[e.dataset.id];e.remove()}});
+ const l=$('lista'),ids=ST.radio.map(r=>r.id);$('bN').disabled=ST.radio.length>=POSTI;
+ [...l.children].forEach(e=>{if(e.dataset.id&&!ids.includes(e.dataset.id)){delete visto[e.dataset.id];e.remove()}});
+ const lib=[...l.querySelectorAll('.libero')],vuoti=Math.max(0,POSTI-ids.length);
+ lib.slice(vuoti).forEach(e=>e.remove());
  for(const r of ST.radio){let e=l.querySelector(`[data-id="${r.id}"]`);
-  if(!e){e=document.createElement('section');e.dataset.id=r.id;l.append(e);
-   e.innerHTML=`<div class="capo"><i class="led"></i><div><h2></h2><p></p></div><button class="pw" data-a="pw"></button></div><div class="lcd"></div><dl class="righe"></dl><div class="piede"></div>`;visto[r.id]={}}
+  if(!e){e=document.createElement('section');e.dataset.id=r.id;l.insertBefore(e,l.querySelector('.libero'));
+   e.innerHTML=`<div class="capo"><i class="led"></i><div><h2></h2><p></p></div><button class="pw" data-a="pw"></button></div><div class="lcd"></div><div class="riga"></div><div class="piede"></div>`;visto[r.id]={}}
   const v=visto[r.id],put=(k,sel,h)=>{if(v[k]!==h){v[k]=h;e.querySelector(sel).innerHTML=h}};
   e.className='radio '+r.stato.fase;
   put('n','h2',esc(r.nome));put('m','.capo p',esc(r.modNome));
   put('p','.pw',t(r.acceso?'ferma':'avvia'));e.querySelector('.pw').classList.toggle('on',r.acceso);
+  e.querySelector('.lcd').classList.toggle('viva',r.stato.fase=='attivo');
   if(!(document.activeElement?.dataset.a=='modo'&&e.contains(document.activeElement)))put('l','.lcd',lcd(r));
   const c=r.stato.client||[];
-  put('r','.righe',`<dt>${t('indir')}</dt><dd class="addr">${indirizzo(r)}</dd><dt>${t('porta')}</dt><dd title="${esc(r.porta)}">${r.porta?esc(r.porta.replace('/dev/cu.','')):t('noport')}${r.baud?' · '+r.baud:''}</dd><dt>${t('coll')}</dt><dd>${c.length?esc(c.join(', ')):t('nessuno')}</dd>${ST.pc?.attivo?`<dt>${t('audiopc')}</dt><dd>${r.pc?esc(r.pc)+(r.pcTx?' · '+t('pcTx'):''):t('pcNo')}</dd>`:''}`);
+  const u=[...c];if(r.pc)u.push('PC '+r.pc+(r.pcTx?' TX':''));
+  put('r','.riga',`<span class="addr" title="${esc(r.porta)}${r.baud?' · '+r.baud:''}">${indirizzo(r)}</span><span class="${u.length?'si':''}" title="${esc(t('coll')+': '+(u.join(', ')||t('nessuno')))}">${u.length?esc(u.join(', ')):t('nessuno')}</span>`);
   put('b','.piede',`<button class="tool" data-a="mod">${t('mod')}</button><button class="tool" data-a="copia">${t('copia')}</button><button class="tool" data-a="reg">${t('reg')}</button>`)}
+ for(let n=l.querySelectorAll('.libero').length;n<vuoti;n++){const e=document.createElement('button');e.className='radio libero';e.onclick=()=>finRadio('');l.append(e)}
+ l.querySelectorAll('.libero').forEach((e,k)=>{const h=`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6v28M6 20h28" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>${t('nuova')}<small>Radio ${ids.length+k+1}</small>`;if(e._h!=h){e._h=h;e.innerHTML=h}});
 }
 function testi(){document.documentElement.lang=LL[L];$('bT').textContent=t('avviaT');$('bF').textContent=t('fermaT');$('bN').textContent=t('nuova');$('bH').textContent=t('guida');$('bP').textContent=t('pcb');$('bS').textContent=t('setup');ver()}
 function ver(){const e=$('ver');e.className=PR&&!PR.percorso?'no':'';e.textContent=!PR?'':PR.percorso?(PR.hamlib||'rigctld'):t('no_rigctld').split('|')[0]}
@@ -203,10 +215,13 @@ $('veil').addEventListener('mousedown',e=>{if(e.target==$('veil'))chiudi()});
 const BAUD=[4800,9600,19200,38400,57600,115200];
 function opzPorte(sel){let v=PORTE.slice();if(sel&&!v.some(p=>p.dev==sel))v.unshift({dev:sel,nome:'',usa:''});
  return `<option value="">${t('scegli')}</option>`+v.map(p=>`<option value="${esc(p.dev)}"${p.dev==sel?' selected':''}>${esc(p.dev.replace('/dev/cu.',''))}${p.nome?' · '+esc(p.nome):''}${p.usa&&!/^rigctld/.test(p.usa)?' ('+esc(t('usata',p.usa))+')':''}</option>`).join('')}
+// 4540 è la porta di «PC in rete»: i server delle radio la saltano
+function portaLibera(){let p=4532;while(p==4540||ST.radio.some(x=>x.tcp==p))p+=2;return p}
 async function finRadio(id){
- const r=ST.radio.find(x=>x.id==id)||{id:'',nome:'',modello:0,modNome:'',porta:'',baud:0,civ:'',tcp:Math.max(4530,...ST.radio.map(x=>x.tcp))+2,auto:true,lineeOff:false};
- if(!PR||!PR.modelli)await programma().catch(()=>{});
- const mod=(PR&&PR.modelli)||[];
+ if(!id&&ST.radio.length>=POSTI)return;
+ const r=ST.radio.find(x=>x.id==id)||{id:'',nome:'',modello:0,modNome:'',porta:'',baud:0,civ:'',tcp:portaLibera(),auto:true,lineeOff:false};
+ if(!PR?.modelli?.length)await programma().catch(()=>{});
+ const mod=(PR&&PR.modelli)||[],senza=mod.length?'':'e_hamlib';
  apri(`<h2>${id?esc(r.nome):t('nuova')}</h2><form id="f"><div class="gr">
  <div><label for="nome">${t('nome')}</label><input id="nome" maxlength="24" value="${esc(r.nome)}"></div>
  <div><label for="modello">${t('modello')}</label><input id="modello" list="ml" autocomplete="off" value="${esc(r.modNome)}"><datalist id="ml">${mod.map(m=>`<option value="${esc(m.nome)}">`).join('')}</datalist></div>
@@ -221,14 +236,14 @@ async function finRadio(id){
   return {id:r.id,nome:$('nome').value,modello:m?m.n:(n==r.modNome?r.modello:0),modNome:m?m.nome:n,porta:$('porta').value,baud:+$('baud').value,civ:$('civ').value.trim(),tcp:parseInt($('tcp').value)||0,auto:$('auto').checked,lineeOff:$('lineeOff').checked,lan:$('lan').checked,dettagli:$('dettagli').checked}};
  const porte=async()=>{const v=$('porta').value;PORTE=await api('porte');if($('porta'))$('porta').innerHTML=opzPorte(v)};
  $('agg').onclick=()=>porte().catch(e=>errore(e.message));$('agg').onclick();
- $('trova').onclick=async()=>{const n=leggi();if(!n.modello)return errore('e_modello');if(!n.porta)return errore('e_porta');
+ $('trova').onclick=async()=>{const n=leggi();if(!n.modello)return errore(senza||'e_modello');if(!n.porta)return errore('e_porta');
   const f=$('f');f.querySelectorAll('button').forEach(b=>b.disabled=b.id!='ann');errore('provo',1);
   try{const x=await api('prova',n);if($('f')==f){if(x.chi){errore();$('err').textContent=t('porta_usata',x.chi).split('|')[0]}else if(x.baud){$('baud').value=x.baud;$('err').textContent=t('trovata',x.baud);$('err').className='err bene'}else errore('nontrov')}}
   catch(e){errore(e.message)}f.querySelectorAll('button').forEach(b=>b.disabled=false)};
- $('ann').onclick=chiudi;
+ $('ann').onclick=chiudi;if(senza)errore(senza);
  if(id)$('del').onclick=async e=>{const b=e.currentTarget;if(!b.classList.contains('go')){b.classList.add('go');b.textContent=t('sicuro');return}
   try{await api('elimina?id='+id,{});chiudi()}catch(x){errore(x.message)}};
- $('f').onsubmit=async e=>{e.preventDefault();try{await api('radio',leggi());chiudi()}catch(x){errore(x.message)}};
+ $('f').onsubmit=async e=>{e.preventDefault();const n=leggi();if(!n.modello&&senza)return errore(senza);try{await api('radio',n);chiudi()}catch(x){errore(x.message)}};
 }
 async function finPC(){let A={schede:[],abbinate:{}},er='';try{A=await api('audio')}catch(e){er=e.message}
  const p=ST.pc,op=(k,v)=>{const l=A.schede.filter(s=>s[k]);if(v&&!l.some(s=>s.id==v))l.unshift({id:v,nome:v});
