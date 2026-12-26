@@ -8,6 +8,8 @@ L'app finita è in `build/`; puoi trascinarla in Applicazioni.
 
 Per le radio serve WSJT-X in Applicazioni: `Compila.command` copia da lì `rigctld` (Hamlib). Poi WSJT-X si può anche togliere.
 
+Per il pacchetto da pubblicare: `bash Compila.command release` (senza `rigctld`, che ha una licenza sua).
+
 ## I due pannelli
 - **App** (⌘1): i 12 pulsanti.
 - **Radio** (⌘2, o pulsante "Radio"): un server `rigctld` per ogni radio, con frequenza, modo, S-meter e programmi collegati.

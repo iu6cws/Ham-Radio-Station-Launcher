@@ -16,7 +16,7 @@
 - **Three languages** – Italian, English and Romanian.
 - **Open when the computer starts** and **Always on top** options.
 - **Radio panel (new in 2.0.0, Mac)** – one Hamlib `rigctld` server per radio, so MacLoggerDX, WSJT-X and other programs share the same CAT port. Frequency, mode, S-meter and connected programs at a glance.
-- **Radio from a Windows PC** – *Rigctl Client* brings audio, PTT and CAT of a radio to a PC on the home network, for voice or WSJT-X. *Experimental: start with low power and check the ALC.*
+- **Radio from a Windows PC** – *Rigctl Client* brings audio, PTT and CAT of a radio to a PC on the home network, for voice or WSJT-X. Start with low power and check the ALC.
 - **☕ Buy me a Coffee** button (Ko-fi) next to Setup.
 - **Private** – no accounts, no tracking: your keys and station data stay in small files on your computer.
 
@@ -26,12 +26,14 @@
 
 ## Download
 
-From the [Releases](../../releases) page. The ready-made packages are still version 1.3.0, without the Radio panel: for 2.0.0 on the Mac, [build from source](#build-from-source).
+From the [Releases](../../releases) page. The Radio panel needs version 2.0.0 or later.
 
-- **macOS (Apple Silicon, macOS 13+)**: download `AvvioStazione-1.3.0-macOS-arm64.zip`, unzip it and drag **Avvio Stazione IU6CWS.app** to Applications.
+- **macOS (Apple Silicon, macOS 13+)**: download `AvvioStazione-…-macOS-arm64.zip`, unzip it and drag **Avvio Stazione IU6CWS.app** to Applications.
+  The Radio panel uses `rigctld` from Hamlib: install [WSJT-X](https://wsjt.sourceforge.io/wsjtx.html) in Applications, or run `brew install hamlib`.
   The app is not notarized. If macOS blocks it the first time, open *System Settings → Privacy & Security* and choose *Open Anyway* (or run `xattr -dr com.apple.quarantine "/Applications/Avvio Stazione IU6CWS.app"`).
-- **Windows 10/11 x64**: download `AvvioStazione-1.3.0-Windows-x64.zip`, unzip it and run `Avvio Stazione IU6CWS.exe`. No installation needed.
+- **Windows 10/11 x64**: download `AvvioStazione-…-Windows-x64.zip`, unzip it and run `Avvio Stazione IU6CWS.exe`. No installation needed.
   SmartScreen may warn because the program is not signed: choose *More info → Run anyway*. It needs the Microsoft WebView2 runtime, normally already installed.
+- **Rigctl Client for Windows 10/11 x64** (use the Mac's radios from a PC): download `Rigctl-Client-IU6CWS-…-Windows-x64.zip` and run the program. On the Mac press **Radio → Network PC** to see the address and code. For WSJT-X you also need [VB-CABLE](https://vb-audio.com/Cable/); turn off Windows *Audio enhancements* on the CABLE devices, or the transmit audio may fade out.
 
 ## First steps
 
