@@ -36,4 +36,10 @@ These parts are not the author's work and keep their own licenses; the PolyForm 
 - **Go standard library, golang.org/x/sys, golang.org/x/net, golang.org/x/text** - Copyright The Go Authors - BSD 3-Clause License
 - Other libraries listed in `Windows/go.mod`, each under its own license
 
-The macOS version uses only Apple system frameworks.
+## Third-party components (macOS version)
+
+- **rigctld** (Hamlib) - GPL 2.0 or later, library LGPL 2.1 or later - https://github.com/Hamlib/Hamlib .
+  Separate program, not part of these sources: `Compila.command` copies it, with **libusb** (LGPL 2.1 or later), from the WSJT-X installed on your Mac.
+- **purego** - Apache License 2.0 - https://github.com/ebitengine/purego
+- **go-webview2**, **go-winloader** (Rigctl Client for Windows) - MIT / ISC License - https://github.com/jchv
+- **Go standard library** - Copyright The Go Authors - BSD 3-Clause License

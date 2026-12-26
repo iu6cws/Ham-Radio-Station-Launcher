@@ -1,0 +1,43 @@
+{
+ "RT_GROUP_ICON": {
+  "#1": {
+   "0000": "icon.png"
+  }
+ },
+ "RT_MANIFEST": {
+  "#1": {
+   "0409": {
+    "identity": {
+     "name": "IU6CWS.RigctlClient",
+     "version": "1.1.1.0"
+    },
+    "description": "Rigctl Client IU6CWS",
+    "minimum-os": "win10",
+    "execution-level": "as invoker",
+    "dpi-awareness": "system",
+    "use-common-controls-v6": true
+   }
+  }
+ },
+ "RT_VERSION": {
+  "#1": {
+   "0000": {
+    "fixed": {
+     "file_version": "1.1.1.0",
+     "product_version": "1.1.1.0"
+    },
+    "info": {
+     "0409": {
+      "FileDescription": "Rigctl Client IU6CWS",
+      "ProductName": "Rigctl Client IU6CWS",
+      "CompanyName": "IU6CWS",
+      "LegalCopyright": "\u00a9 2026 IU6CWS - Made with AI Claude by IU6CWS",
+      "FileVersion": "1.1.1",
+      "ProductVersion": "1.1.1",
+      "OriginalFilename": "Rigctl Client IU6CWS.exe"
+     }
+    }
+   }
+  }
+ }
+}

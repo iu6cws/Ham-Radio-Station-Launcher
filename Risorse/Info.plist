@@ -8,8 +8,8 @@
   <key>CFBundleExecutable</key><string>AvvioStazione</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.3.0</string>
-  <key>CFBundleVersion</key><string>4</string>
+  <key>CFBundleShortVersionString</key><string>2.0.0</string>
+  <key>CFBundleVersion</key><string>5</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 IU6CWS – Made with AI Claude by IU6CWS</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
@@ -17,6 +17,9 @@
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>CFBundleDevelopmentRegion</key><string>it</string>
   <key>CFBundleLocalizations</key><array><string>it</string><string>en</string><string>ro</string></array>
+  <key>NSMicrophoneUsageDescription</key><string>Serve per portare al PC in rete l'audio ricevuto dalle radio.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Fa usare le radio agli altri computer della tua rete, solo se lo permetti in PC in rete.</string>
+  <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/><key>NSAllowsArbitraryLoadsInWebContent</key><true/></dict>
   <key>NSRemovableVolumesUsageDescription</key><string>Serve per avviare le app che hai sul disco esterno.</string>
 </dict>
 </plist>

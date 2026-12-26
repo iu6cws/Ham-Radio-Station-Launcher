@@ -77,6 +77,7 @@ button,input,select{font:inherit;color:inherit}
 .tool[aria-pressed=true]{background:linear-gradient(180deg,#ffc668,#d98a1c);color:#1b1204}
 .tool.go{background:linear-gradient(180deg,#e2583f,#a52a17)}
 .tool.coffee{background:linear-gradient(180deg,#ffe74d,#f5c900);color:#000;font-weight:700;border-radius:17px}
+.tools .tool,.sig{white-space:nowrap;flex:none}.tools .tool{padding:0 12px;font-size:14.5px}.tools{gap:8px!important}[hidden]{display:none!important}.tool.rad{display:flex;align-items:center;gap:9px;font-weight:700}.tool.rad i{width:11px;height:11px;border-radius:50%;background:#1c2a20;box-shadow:inset 0 1px 2px #000,0 0 0 2px #1a1c1e}.tool.rad.at i{background:var(--amber)}.tool.rad.on i{background:radial-gradient(circle at 40% 35%,#eafff0,var(--green) 45%,#16a146);box-shadow:0 0 0 2px #1a1c1e,0 0 10px 2px #43ff7f99}.tool.rad.tx i{background:var(--red)}
 .tool:disabled{opacity:.45}
 .sig{margin-left:auto;font-size:14px;color:#a3a7ab}
 /* finestra di modifica */
@@ -114,7 +115,7 @@ button,input,select{font:inherit;color:inherit}
   <canvas id="cw" width="1520" height="76"></canvas><div class="ln"><div id="msg" role="status"></div><div id="gear"></div></div></div>
  <div class="vfo"><div class="ring" id="ring"></div><button class="knob" id="knob"><span class="dim" id="dim"></span></button><p data-t="knob"></p></div>
  <div class="keys" id="keys"></div>
- <div class="tools"><button class="tool go" id="all" data-t="all"></button><button class="tool" id="edit" aria-pressed="false"></button><button class="tool" id="pin" aria-pressed="false" data-t="pin"></button><button class="tool" id="setup">Setup</button><button class="tool coffee" id="coffee">☕ Buy me a Coffee</button><span class="sig">Made with AI Claude by IU6CWS</span></div>
+ <div class="tools"><button class="tool go" id="all" data-t="all"></button><button class="tool" id="edit" aria-pressed="false"></button><button class="tool" id="pin" aria-pressed="false" data-t="pin"></button><button class="tool" id="setup">Setup</button><button class="tool rad" id="radio" hidden><i></i>Radio</button><button class="tool coffee" id="coffee">☕ Buy me a Coffee</button><span class="sig">Made with AI Claude by IU6CWS</span></div>
 </div>
 <div class="veil" id="veil"><form class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt"></h2>
  <label for="link" data-t="link"></label><div class="row"><input id="link" autocomplete="off" spellcheck="false" placeholder="/Applications/MacLoggerDX.app"><button type="button" class="tool" id="browse" data-t="browse"></button></div>
@@ -206,11 +207,13 @@ $('dlg').onsubmit=e=>{e.preventDefault();if(!$('link').value.trim()){$('err').te
 const F=['lingua','nominativo','nome','qth','locatore','altitudine','radio','antenne'],inSetup=()=>$('sveil').classList.contains('show');
 function applyLang(l){T=LANG[l]||LANG.en;document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=T[e.dataset.p]);
  $('coffee').title=T.coffee;$('edit').textContent=editing?T.done:T.edit;$('keys').style.setProperty('--mod',`"${T.mod}"`);$('knob').setAttribute('aria-label',T.knob);last='';tick();clearTimeout(msgT);msgT=0;render()}
+let rad=[];function gear(){const f=x=>{const s=String(Math.round(x/10)).padStart(6,' ');return s.slice(0,-5)+'.'+s.slice(-5,-2)+'.'+s.slice(-2)},on=rad.filter(r=>r.on);$('gear').textContent=on.length?on.map(r=>r.nome+' '+f(r.freq).trim()+(r.tx?' TX':'')).join(' · '):[prof.radio,prof.antenne].filter(Boolean).join(' · ');
+ $('radio').className='tool rad'+(on.some(r=>r.tx)?' tx':on.length?' on':rad.some(r=>r.acceso)?' at':'')}
 let shown='';function applyProf(p){prof=p;if(shown!==p.nominativo){shown=p.nominativo;drawCall(shown);drawMorse(shown)}
- $('gear').textContent=[p.radio,p.antenne].filter(Boolean).join(' · ');const o=$('oper');o.replaceChildren();[p.nome,p.qth,p.locatore,p.altitudine&&p.altitudine+' '+(LANG[p.lingua]||LANG.en).asl].forEach((t,i)=>{if(t){const e=document.createElement(i?'span':'b');e.textContent=t;o.append(e)}})}
+ gear();const o=$('oper');o.replaceChildren();[p.nome,p.qth,p.locatore,p.altitudine&&p.altitudine+' '+(LANG[p.lingua]||LANG.en).asl].forEach((t,i)=>{if(t){const e=document.createElement(i?'span':'b');e.textContent=t;o.append(e)}})}
 function openSetup(){if(cur>=0)closeDlg();F.forEach(k=>$('s_'+k).value=prof[k]);$('s_auto').checked=autoOn;$('serr').textContent='';$('sveil').classList.add('show');$('s_nominativo').focus()}
 function closeSetup(){$('sveil').classList.remove('show');applyLang(prof.lingua)}
-$('setup').onclick=openSetup;$('coffee').onclick=()=>send('kofi');$('scancel').onclick=closeSetup;$('s_lingua').onchange=()=>{$('serr').textContent='';applyLang($('s_lingua').value)};
+$('setup').onclick=openSetup;$('radio').onclick=()=>send('radio');$('coffee').onclick=()=>send('kofi');$('scancel').onclick=closeSetup;$('s_lingua').onchange=()=>{$('serr').textContent='';applyLang($('s_lingua').value)};
 $('sdlg').onsubmit=e=>{e.preventDefault();const d={};F.forEach(k=>d[k]=$('s_'+k).value.trim());d.nominativo=d.nominativo.toUpperCase();
  const bad=(k,m)=>{$('serr').textContent=m;$('s_'+k).focus()};
  if(!/^[A-Z0-9/]+$/.test(d.nominativo))return bad('nominativo',T.ecall);
@@ -221,11 +224,11 @@ addEventListener('keydown',e=>{if(inSetup()){if(e.key=='Escape')closeSetup();ret
 addEventListener('contextmenu',e=>{if(!e.target.matches('input'))e.preventDefault()});
 // messaggi dall'app
 const slotAt=(x,y)=>{const e=document.elementFromPoint(x,y),k=e&&e.closest('.key');return k?+k.dataset.i:-1};
-window.IU={state(o){slots=Array.from({length:N},(_,i)=>o.slots[i]||null);$('pin').setAttribute('aria-pressed',!!o.pin);autoOn=!!o.auto;if(o.profilo){const l=o.profilo.lingua!==prof.lingua;applyProf(o.profilo);if(l&&!inSetup())applyLang(prof.lingua)}render()},
+window.IU={state(o){slots=Array.from({length:N},(_,i)=>o.slots[i]||null);$('pin').setAttribute('aria-pressed',!!o.pin);autoOn=!!o.auto;$('radio').hidden=!o.conRadio;if(o.profilo){const l=o.profilo.lingua!==prof.lingua;applyProf(o.profilo);if(l&&!inSetup())applyLang(prof.lingua)}render()},
  openSetup(){if(!inSetup())openSetup()},setupSaved(o){if(o.ok){closeSetup();say(T.ssaved)}else $('serr').textContent=o.error},
  picked(o){if(cur<0)return;$('link').value=o.link;$('name').value=o.name;$('err').textContent=''},
  saved(o){if(o.ok){pick(o.i);closeDlg();say(T.saved+'M'+(o.i+1))}else $('err').textContent=o.error},
- say(o){say(o.text,o.err)},
+ say(o){say(o.text,o.err)},radio(l){rad=l;gear()},
  hover(x,y){const i=slotAt(x,y);keys.forEach((k,j)=>k.classList.toggle('drop',j==i))},
  drop(x,y,links){keys.forEach(k=>k.classList.remove('drop'));let i=slotAt(x,y);if(i<0||(slots[i]&&links.length>1))i=slots.findIndex(s=>!s);if(i<0){say(T.full,true);return}if(slots[i])openDlg(i,links[0].link,links[0].name);else send('drop',{i,links:links.map(l=>l.link)})}};
 applyProf(prof);applyLang(prof.lingua);send('ready');

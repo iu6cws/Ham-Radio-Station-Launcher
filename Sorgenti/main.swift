@@ -32,9 +32,12 @@ final class VistaPannello: WKWebView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate {
+final class Delegato: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKNavigationDelegate {
     var finestra: NSWindow!
     var web: VistaPannello!
+    var webRadio: WKWebView!
+    var motore: Motore?
+    var attivita: NSObjectProtocol?
     let archivio: Archivio
     var icone: [String: String] = [:]
     var profilo: Profilo
@@ -86,7 +89,18 @@ final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
         finestra.backgroundColor = NSColor(srgbRed: 0.16, green: 0.17, blue: 0.19, alpha: 1)
         finestra.isReleasedWhenClosed = false
         finestra.contentMinSize = NSSize(width: 720, height: 480)
-        finestra.contentView = web
+        let doppio = NSView(frame: quadro)
+        web.autoresizingMask = [.width, .height]
+        doppio.addSubview(web)
+        let confRadio = WKWebViewConfiguration()
+        confRadio.userContentController.add(self, name: "iu")
+        webRadio = WKWebView(frame: quadro, configuration: confRadio)
+        webRadio.navigationDelegate = self
+        webRadio.autoresizingMask = [.width, .height]
+        webRadio.isHidden = true
+        doppio.addSubview(webRadio)
+        finestra.contentView = doppio
+        finestra.delegate = self
         finestra.center()
         finestra.setFrameAutosaveName("Pannello12")
         applicaPin()
@@ -100,15 +114,113 @@ final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
         for nome in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
             c.addObserver(self, selector: #selector(appCambiata), name: nome, object: nil)
         }
+        // Niente App Nap: i programmi collegati alle radio devono avere sempre risposta.
+        attivita = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
+                                                         reason: "Server delle radio attivo")
+        paginaRadio(tr("Avvio le radio…", "Starting the radios…", "Pornesc radiourile…"))
+        preparaRadio()
     }
 
     @objc func appCambiata(_ n: Notification) { mandaStato() }
     func applicationDidBecomeActive(_ n: Notification) { if web != nil { mandaStato() } }
-    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
+    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
+
+    // Il pulsante rosso nasconde la finestra: i server delle radio restano attivi.
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        sender.orderOut(nil)
+        return false
+    }
+    func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows v: Bool) -> Bool {
+        finestra.makeKeyAndOrderFront(nil)
+        return true
+    }
+    func applicationWillTerminate(_ n: Notification) { motore?.ferma() }
+
+    // MARK: radio
+
+    /// Il vecchio Rigctl Server userebbe le stesse porte: va chiuso prima di avviare il motore.
+    func preparaRadio() {
+        let vecchie = NSRunningApplication.runningApplications(withBundleIdentifier: "it.iu6cws.RigctlServer")
+        if vecchie.isEmpty { avviaRadio(); return }
+        let a = NSAlert()
+        a.messageText = tr("Rigctl Server è già aperto", "Rigctl Server is already open", "Rigctl Server este deja deschis")
+        a.informativeText = tr("Ora le radio sono qui dentro. Chiudo la vecchia app e continuo?",
+                               "The radios are now in here. Shall I close the old app and continue?",
+                               "Radiourile sunt acum aici. Închid aplicația veche și continui?")
+        a.addButton(withTitle: tr("Chiudi e continua", "Close and continue", "Închide și continuă"))
+        a.addButton(withTitle: tr("Non ora", "Not now", "Nu acum"))
+        guard a.runModal() == .alertFirstButtonReturn else {
+            paginaRadio(tr("Radio non attive. Chiudi Rigctl Server e riapri questa app.", "Radios off. Quit Rigctl Server and reopen this app.",
+                           "Radiouri inactive. Închide Rigctl Server și redeschide aplicația."))
+            avvisa(tr("Radio non attive: chiudi Rigctl Server e riapri questa app.", "Radios off: quit Rigctl Server and reopen this app.",
+                      "Radiouri inactive: închide Rigctl Server și redeschide aplicația."), errore: true)
+            return
+        }
+        vecchie.forEach { $0.terminate() }
+        aspettaChiusura(vecchie, giri: 40)
+    }
+
+    func aspettaChiusura(_ v: [NSRunningApplication], giri: Int) {
+        if v.allSatisfy({ $0.isTerminated }) { avviaRadio(); return }
+        if giri == 0 {
+            avvisa(tr("Rigctl Server non si chiude: chiudilo a mano e riapri questa app.", "Rigctl Server does not quit: quit it yourself and reopen this app.",
+                      "Rigctl Server nu se închide: închide-l manual și redeschide aplicația."), errore: true)
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in self?.aspettaChiusura(v, giri: giri - 1) }
+    }
+
+    func avviaRadio() {
+        guard let exe = Bundle.main.executableURL else { return }
+        let m = Motore(programma: exe.deletingLastPathComponent().appendingPathComponent("rigctl-motore"))
+        m.suPronto = { [weak self] u in
+            guard let u = URL(string: u.absoluteString + "&unita=1") else { return }
+            self?.webRadio.load(URLRequest(url: u))
+        }
+        m.suErrore = { [weak self] e in
+            guard let s = self else { return }
+            s.paginaRadio(s.tr("Le radio non partono. Chiudi e riapri l'app.", "The radios do not start. Quit and reopen the app.",
+                               "Radiourile nu pornesc. Închide și redeschide aplicația."))
+            s.avvisa(s.tr("Le radio non partono", "The radios do not start", "Radiourile nu pornesc") + ": " + e, errore: true)
+        }
+        motore = m
+        m.avvia()
+    }
+
+    /// Testo al posto del pannello delle radio, finché il motore non è pronto.
+    func paginaRadio(_ testo: String) {
+        webRadio.loadHTMLString("""
+        <meta charset="utf-8"><body style="margin:0;height:100vh;display:flex;flex-direction:column;gap:24px;align-items:center;justify-content:center;\
+        background:#24272b;color:#ffb23e;font:22px 'DIN Alternate',sans-serif"><div>\(testo)</div>\
+        <button style="font:inherit;font-size:17px;padding:8px 20px" onclick="webkit.messageHandlers.iu.postMessage({cmd:'pannello'})">◀ App</button>
+        """, baseURL: nil)
+    }
+
+    /// Passa dal pannello delle app a quello delle radio e viceversa.
+    func mostra(radio: Bool) {
+        webRadio.isHidden = !radio
+        web.isHidden = radio
+        finestra.makeKeyAndOrderFront(nil)
+        finestra.makeFirstResponder(radio ? webRadio : web)
+    }
+    @objc func mostraApp(_ s: Any?) { mostra(radio: false) }
+    @objc func mostraRadio(_ s: Any?) { mostra(radio: true) }
+    @objc func accendiRadio(_ s: Any?) { jsRadio("$('bT').click()") }
+    @objc func spegniRadio(_ s: Any?) { jsRadio("$('bF').click()") }
+    func jsRadio(_ s: String) { webRadio.evaluateJavaScript(s, completionHandler: nil) }
+
+    /// Lingua e nominativo si scelgono una volta sola, nel Setup della stazione.
+    func mandaProfiloRadio() {
+        jsRadio("window.IURadio&&IURadio.profilo(\(Self.json(["lingua": profilo.lingua, "nominativo": profilo.nominativo])))")
+    }
 
     // Il pannello non naviga mai: solo la sua pagina locale.
     func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if w === webRadio {
+            decisionHandler(a.request.url?.host == "127.0.0.1" || a.request.url?.scheme == "about" ? .allow : .cancel)
+            return
+        }
         decisionHandler(a.request.url?.lastPathComponent == "index.html" && a.request.url?.isFileURL == true ? .allow : .cancel)
     }
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
@@ -149,6 +261,7 @@ final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
                 profilo = nuovo
                 finestra.title = titolo
                 creaMenu()
+                mandaProfiloRadio()
                 if let e = impostaAvvio((o["auto"] as? NSNumber)?.boolValue ?? false) {
                     mandaStato()
                     js("IU.setupSaved(\(Self.json(["ok": false, "error": e] as [String: Any])))")
@@ -160,6 +273,10 @@ final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
                 js("IU.setupSaved(\(Self.json(["ok": false, "error": nonSalvo(error.localizedDescription)] as [String: Any])))")
             }
         case "kofi": apriKofi(nil)
+        case "radio": mostra(radio: true)
+        case "pannello": mostra(radio: false)
+        case "radioPronta": mandaProfiloRadio()
+        case "radioStato": js("IU.radio(\(Self.json(o["radio"] as? [Any] ?? [])))")
         case "pin":
             UserDefaults.standard.set((o["on"] as? NSNumber)?.boolValue ?? false, forKey: "pin")
             applicaPin(); mandaStato()
@@ -304,7 +421,8 @@ final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
             return d
         }
         let o: [String: Any] = ["slots": s, "pin": UserDefaults.standard.bool(forKey: "pin"),
-                                "profilo": profilo.perPagina, "auto": SMAppService.mainApp.status == .enabled]
+                                "profilo": profilo.perPagina, "auto": SMAppService.mainApp.status == .enabled,
+                                "conRadio": true]
         js("IU.state(\(Self.json(o)))")
     }
 
@@ -316,7 +434,7 @@ final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
     }
     /// Pagina "Buy me a Coffee" di IU6CWS (offerta volontaria).
     @objc func apriKofi(_ s: Any?) { NSWorkspace.shared.open(URL(string: "https://ko-fi.com/iu6cws")!) }
-    @objc func apriSetup(_ s: Any?) { js("IU.openSetup()") }
+    @objc func apriSetup(_ s: Any?) { mostra(radio: false); js("IU.openSetup()") }
     func avvisaErrore() {
         if let e = archivio.errore { avvisa(nonSalvo(e), errore: true) }
     }
@@ -351,6 +469,11 @@ final class Delegato: NSObject, NSApplicationDelegate, WKScriptMessageHandler, W
             (tr("Copia", "Copy", "Copiază"), #selector(NSText.copy(_:)), "c"),
             (tr("Incolla", "Paste", "Lipește"), #selector(NSText.paste(_:)), "v"),
             (tr("Seleziona tutto", "Select All", "Selectează tot"), #selector(NSText.selectAll(_:)), "a")])
+        menu(tr("Pannelli", "Panels", "Panouri"), [
+            ("App", #selector(mostraApp(_:)), "1"),
+            ("Radio", #selector(mostraRadio(_:)), "2"),
+            (tr("Avvia i server delle radio", "Start the radio servers", "Pornește serverele radio"), #selector(accendiRadio(_:)), "r"),
+            (tr("Ferma i server delle radio", "Stop the radio servers", "Oprește serverele radio"), #selector(spegniRadio(_:)), ".")])
         menu(tr("Finestra", "Window", "Fereastră"), [
             (tr("Contrai", "Minimize", "Minimizează"), #selector(NSWindow.performMiniaturize(_:)), "m"),
             (tr("Chiudi", "Close", "Închide"), #selector(NSWindow.performClose(_:)), "w")])

@@ -15,14 +15,18 @@
 - **Station setup** – callsign (portable calls like `IU6CWS/P` too), operator name, QTH, locator, altitude, radio and antennas.
 - **Three languages** – Italian, English and Romanian.
 - **Open when the computer starts** and **Always on top** options.
+- **Radio panel (new in 2.0.0, Mac)** – one Hamlib `rigctld` server per radio, so MacLoggerDX, WSJT-X and other programs share the same CAT port. Frequency, mode, S-meter and connected programs at a glance.
+- **Radio from a Windows PC** – *Rigctl Client* brings audio, PTT and CAT of a radio to a PC on the home network, for voice or WSJT-X. *Experimental: start with low power and check the ALC.*
 - **☕ Buy me a Coffee** button (Ko-fi) next to Setup.
 - **Private** – no accounts, no tracking: your keys and station data stay in small files on your computer.
 
 ![Station setup](docs/setup.png)
 
+![Radio panel](docs/radio.png)
+
 ## Download
 
-From the [Releases](../../releases) page:
+From the [Releases](../../releases) page. The ready-made packages are still version 1.3.0, without the Radio panel: for 2.0.0 on the Mac, [build from source](#build-from-source).
 
 - **macOS (Apple Silicon, macOS 13+)**: download `AvvioStazione-1.3.0-macOS-arm64.zip`, unzip it and drag **Avvio Stazione IU6CWS.app** to Applications.
   The app is not notarized. If macOS blocks it the first time, open *System Settings → Privacy & Security* and choose *Open Anyway* (or run `xattr -dr com.apple.quarantine "/Applications/Avvio Stazione IU6CWS.app"`).
@@ -38,11 +42,13 @@ From the [Releases](../../releases) page:
 ## Build from source
 
 ### macOS
-Only the Apple Command Line Tools are needed (`xcode-select --install`).
+The Apple Command Line Tools (`xcode-select --install`) and [Go](https://go.dev/dl/) are needed. `rigctld` is copied from WSJT-X in Applications, if present.
 ```bash
 ./Compila.command
 ```
-The app is created in `build/`, ad-hoc signed and opened.
+The app is created in `build/`, ad-hoc signed and opened. The first build also creates *Rigctl Client* for Windows in `Radio/Client-Windows/`.
+
+**Security:** `rigctld` has no password. By default it only accepts programs on the same Mac; open it to the network only on a trusted home LAN. *Rigctl Client* uses a 6-digit code and does not need that option. Audio and commands are not encrypted: never expose these ports to the Internet.
 
 ### Windows (cross-compiles from Mac, Linux or Windows with Git Bash)
 Needs a recent version of [Go](https://go.dev/dl/) (see `Windows/go.mod`).
@@ -57,6 +63,7 @@ The `.exe` is created in `Windows/build/`.
 |---|---|
 | `Risorse/index.html` | The whole panel: graphics, knob, clock, Morse, languages (shared by both versions) |
 | `Sorgenti/` | macOS app in Swift: window, launching, icons, login item |
+| `Radio/motore-go/` | Radio engine in Go: `rigctld` servers, network audio, Windows client (`pc`) |
 | `Windows/` | Windows app in Go (Wails + WebView2) |
 | `Test/` | Tests for links, saved keys and station data |
 | `LEGGIMI.md` | Instructions in Italian |

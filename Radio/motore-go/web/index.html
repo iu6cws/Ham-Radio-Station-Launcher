@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Rigctl Server IU6CWS</title>
+<style>
+:root{--amber:#ffb23e;--cream:#f3ead7;--label:#b9bcc0;--green:#5dff8f;--red:#ff5a45;
+--cond:"DIN Condensed","Avenir Next Condensed","Liberation Sans Narrow","Arial Narrow",sans-serif;
+--din:"DIN Alternate","Avenir Next","Helvetica Neue","Liberation Sans",sans-serif;
+--mono:"SF Mono",Menlo,"Liberation Mono",monospace}
+[hidden]{display:none!important}*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0c0d0f;color:var(--cream);font-family:var(--din);user-select:none;-webkit-user-select:none;cursor:default}
+body{background:radial-gradient(120% 90% at 50% 0,#33373d 0,#17191c 48%,#08090a 100%)}
+button,input,select{font:inherit;color:inherit}
+#stage{position:absolute;left:50%;top:50%;width:1200px;height:780px;transform-origin:0 0}
+.rig{position:absolute;inset:14px;border-radius:26px;background:
+ linear-gradient(180deg,#ffffff1c 0,#fff0 9%,#0000 80%,#0006 100%),
+ repeating-linear-gradient(90deg,#ffffff06 0 1px,#0000 1px 3px),
+ linear-gradient(160deg,#4a4f56 0,#2f3338 38%,#24272b 70%,#1b1d20 100%);
+ box-shadow:inset 0 2px 1px #ffffff55,inset 0 -3px 3px #000a,inset 3px 0 3px #ffffff14,0 2px 0 #131416,0 6px 0 #0d0e0f,0 24px 36px #000b}
+.screw{position:absolute;width:20px;height:20px;border-radius:50%;background:linear-gradient(var(--a,35deg),#0000 43%,#111 44% 56%,#0000 57%),radial-gradient(circle at 35% 28%,#d6d9dc,#777c82 55%,#3b3e42);box-shadow:0 2px 3px #000a,0 0 0 3px #15171a}
+/* testata */
+.call{position:absolute;left:52px;top:16px;height:92px;filter:drop-shadow(0 1px 0 #a9783a) drop-shadow(0 2px 0 #7d5220) drop-shadow(0 2px 0 #4c3010) drop-shadow(0 6px 5px #000a);transform:perspective(700px) rotateX(8deg)}
+.call span{display:block;font:700 96px/92px var(--cond);letter-spacing:3px;white-space:nowrap;background:linear-gradient(180deg,#fffdf6 0,#f2e6cc 34%,#c49d5d 50%,#f6e6c4 54%,#fff6e2 78%,#cfae78 100%);-webkit-background-clip:text;background-clip:text;color:#0000}
+.sub{position:absolute;right:52px;top:26px;text-align:right}
+.sub b{display:block;font-size:27px;color:var(--cream)}
+.sub span{display:block;font-size:15px;line-height:22px;color:var(--label);max-width:560px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub .no{color:#ff9d80}
+/* radio */
+#lista{position:absolute;left:36px;right:36px;top:122px;bottom:66px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:544px;gap:18px;overflow-y:auto;padding:4px 4px 10px;scrollbar-width:thin;scrollbar-color:#6b7077 #0000}
+.radio{position:relative;border-radius:16px;padding:16px 18px;background:linear-gradient(180deg,#ffffff12,#fff0 12%),#25282c;box-shadow:inset 0 1.5px 0 #ffffff40,inset 0 -2px 3px #0008,0 0 0 2px #121315,0 8px 12px #0008}
+.capo{display:flex;align-items:center;gap:12px;height:62px}
+.capo h2{font-size:25px;line-height:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.capo p{font-size:14px;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.capo div{min-width:0;flex:1}
+.led{flex:none;width:14px;height:14px;border-radius:50%;background:#1c2a20;box-shadow:inset 0 1px 2px #000,0 0 0 2px #1a1c1e}
+.attivo .led{background:radial-gradient(circle at 40% 35%,#eafff0,var(--green) 45%,#16a146);box-shadow:0 0 0 2px #1a1c1e,0 0 13px 3px #43ff7f99}
+.attesa .led,.muta .led,.avvio .led{background:var(--amber);box-shadow:0 0 0 2px #1a1c1e,0 0 12px 2px #ffb23e88}
+.pw{flex:none;width:112px;height:50px;border:0;border-radius:10px;font-size:16px;font-weight:700;background:linear-gradient(180deg,#5b6167,#363a3f);box-shadow:inset 0 1.5px 0 #ffffff80,inset 0 -2px 3px #0007,0 6px 0 #17191b,0 9px 9px #000a}
+.pw:active{transform:translateY(5px);box-shadow:inset 0 2px 5px #0009,0 1px 0 #17191b}
+.pw.on{background:linear-gradient(180deg,#e2583f,#a52a17)}
+.lcd{position:relative;margin-top:14px;height:226px;border-radius:12px;padding:14px 18px;overflow:hidden;color:var(--amber);background:linear-gradient(180deg,#1c1207,#120b04 60%,#1a1006);box-shadow:inset 0 5px 14px #000,inset 0 0 0 2px #000,0 0 0 4px #17191b,0 1px 0 4px #ffffff30}
+.lcd:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(172deg,#ffffff1a 0,#ffffff06 34%,#0000 35%)}
+.fr{display:flex;align-items:flex-end;gap:10px;height:70px;background:none;border:0;color:var(--amber);padding:0;width:100%}
+.fr svg{height:66px;display:block;filter:drop-shadow(0 0 5px #ff9a1c88)}
+.fr i{font:700 17px var(--din)}
+.fr polygon,.fr circle{fill:#ffb23e12}.fr .on{fill:var(--amber)}
+.info{display:flex;align-items:center;gap:12px;height:32px;margin-top:10px;font-size:18px}
+.info select{appearance:none;-webkit-appearance:none;background:#ffb23e1f;border:1px solid #ffb23e66;border-radius:6px;padding:3px 12px;font-weight:700}
+.info select option{color:#111}
+.rt{margin-left:auto;font-weight:700;border-radius:6px;padding:4px 14px;color:#07210f;background:var(--green)}
+.rt.tx{background:var(--red);color:#fff}
+.mt{margin-top:22px}.mt svg{display:block;width:100%;height:44px}
+.msg{position:absolute;left:18px;right:18px;top:92px;font-size:19px;line-height:26px}
+.msg small{display:block;margin-top:6px;font-size:16px;line-height:22px;color:#e0a352}
+.righe{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:9px 16px;font-size:16px;line-height:24px}
+.righe dt{color:var(--label)}.righe dd{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addr{font:600 16px/24px var(--mono);user-select:text;-webkit-user-select:text}
+.piede{position:absolute;left:18px;right:18px;bottom:18px;display:flex;gap:10px}
+.tool{height:34px;padding:0 14px;border:0;border-radius:8px;font-size:15px;color:#f0f0ee;white-space:nowrap;background:linear-gradient(180deg,#5b6067,#383c41);box-shadow:inset 0 1px 0 #fff7,0 3px 0 #15171a,0 5px 5px #0009}
+.tool:active{transform:translateY(3px);box-shadow:inset 0 1px 3px #000}
+.tool.go{background:linear-gradient(180deg,#e2583f,#a52a17)}.tool.coffee{background:linear-gradient(180deg,#ffe74d,#f5c900);color:#000;font-weight:700;border-radius:17px}
+.tool:disabled{opacity:.45}
+:focus-visible{outline:3px solid #ffd58f;outline-offset:1px}
+.tools{position:absolute;left:44px;right:48px;bottom:14px;height:40px;display:flex;gap:9px;align-items:center}
+.sig{margin-left:auto;white-space:nowrap;font-size:14px;color:#a3a7ab}
+.vuota{grid-column:1/3;align-self:center;text-align:center;font-size:20px;color:var(--label)}
+/* finestre */
+.veil{position:absolute;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:9}
+.veil.show{display:flex}
+.dlg{width:760px;max-height:700px;overflow:auto;border-radius:18px;padding:24px 28px;background:linear-gradient(170deg,#43484e,#2a2d31);box-shadow:inset 0 1.5px 0 #ffffff60,0 6px 0 #111,0 30px 60px #000}
+.dlg h2{font-size:23px;margin-bottom:10px}
+.dlg p{font-size:16px;line-height:23px;margin:8px 0;color:#e4ddcd}
+.dlg h3{font-size:17px;margin-top:14px;color:var(--amber)}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}.w2{grid-column:1/3}
+.dlg label{display:block;font-size:15px;color:#cfd2d5;margin:10px 0 5px}
+.dlg input:not([type=checkbox]),.dlg select{width:100%;height:40px;border-radius:9px;border:0;padding:0 13px;font-size:16px;background:#120b04;color:#ffcf85;box-shadow:inset 0 2px 6px #000,0 1px 0 #ffffff30;user-select:text;-webkit-user-select:text}
+.dlg .ck{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:20px;margin:9px 0 0;color:var(--cream)}
+.ck input{flex:none;width:18px;height:18px;margin-top:1px;accent-color:#e08a1e}
+.row{display:flex;gap:10px}.row .tool{height:40px;flex:none}
+.fine{display:flex;gap:12px;margin-top:20px}.fine .sp{flex:1}
+.err{min-height:22px;margin-top:12px;font-size:16px;color:#ff9d80}
+.err.bene{color:var(--green)}
+#logt{height:470px;overflow:auto;background:#0b0805;border-radius:10px;padding:12px;font:12.5px/18px var(--mono);color:#ffcf85;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;box-shadow:inset 0 2px 8px #000}
+</style></head><body>
+<div id="stage"><div class="rig">
+ <i class="screw" style="left:12px;top:12px"></i><i class="screw" style="right:12px;top:12px;--a:95deg"></i>
+ <i class="screw" style="left:12px;bottom:12px;--a:120deg"></i><i class="screw" style="right:12px;bottom:12px;--a:5deg"></i>
+ <div class="call"><span id="call"></span></div>
+ <div class="sub"><b id="titolo">Rigctl Server</b><span id="ver"></span><span id="utc"></span></div>
+ <div id="lista"></div>
+ <div class="tools">
+  <button class="tool go" id="bT"></button><button class="tool" id="bF"></button><button class="tool" id="bN"></button>
+  <button class="tool" id="bP"></button><button class="tool" id="bH"></button><button class="tool" id="bS"></button><button class="tool" id="bA" hidden></button><button class="tool coffee" id="bC">☕ Buy me a Coffee</button>
+  <span class="sig">Made with AI Claude by IU6CWS</span>
+ </div></div>
+ <div class="veil" id="veil"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+</div>
+<script>
+const K=new URLSearchParams(location.search).get('t'),$=i=>document.getElementById(i);
+const LL=['it','en','ro'];let L=0,ST={radio:[]},PR=null,PORTE=[];
+const T={
+avvia:['Avvia','Start','Pornește'],ferma:['Ferma','Stop','Oprește'],avviaT:['Avvia tutti','Start all','Pornește toate'],fermaT:['Ferma tutti','Stop all','Oprește toate'],
+nuova:['Aggiungi radio','Add radio','Adaugă radio'],guida:['Programmi','Programs','Programe'],pcb:['PC in rete','Network PC','PC în rețea'],setup:['Setup','Setup','Setup'],
+mod:['Modifica','Edit','Modifică'],reg:['Registro','Log','Jurnal'],copia:['Copia indirizzo','Copy address','Copiază adresa'],copiato:['Copiato','Copied','Copiat'],
+indir:['Server','Server','Server'],porta:['Porta radio','Radio port','Port radio'],coll:['Collegati','Connected','Conectate'],audiopc:['Audio PC','PC audio','Audio PC'],pcNo:['nessun PC','no PC','niciun PC'],pcTx:['in trasmissione','transmitting','emite'],
+pcT:['Usa le radio da un PC Windows','Use the radios from a Windows PC','Folosește radiourile de pe un PC Windows'],
+pcOn:['Accetta il collegamento di Rigctl Client dalla rete di casa','Accept Rigctl Client from the home network','Acceptă Rigctl Client din rețeaua de acasă'],
+pcInd:['Indirizzo del Mac','Mac address','Adresa Mac'],pcCod:['Codice','Code','Cod'],pcNuovo:['Nuovo codice','New code','Cod nou'],
+pcIn:['{0}: audio ricevuto','{0}: received audio','{0}: audio recepționat'],pcOut:['{0}: audio da trasmettere','{0}: audio to transmit','{0}: audio de emis'],
+pcNoA:['nessuno','none','niciunul'],pcAiuto:['Nel PC apri Rigctl Client e scrivi indirizzo e codice. La prima volta il Mac chiede di usare il microfono: è l’audio delle radio, rispondi OK.','On the PC open Rigctl Client and enter the address and code. The first time, the Mac asks to use the microphone: that is the radio audio, answer OK.','Pe PC deschide Rigctl Client și scrie adresa și codul. Prima dată Mac-ul cere acces la microfon: este sunetul radiourilor, răspunde OK.'],
+e_portapc:['Nessuna porta libera per il PC: riavvia il Mac e riprova.','No free port for the PC: restart the Mac and try again.','Niciun port liber pentru PC: repornește Mac-ul și încearcă din nou.'],pcAltra:['Uso la porta {0}, perché la 4540 è di {1}. Il PC la trova da solo.','Using port {0}, because 4540 belongs to {1}. The PC finds it by itself.','Folosesc portul {0}, deoarece 4540 este al {1}. PC-ul îl găsește singur.'],
+nessuno:['nessun programma','no programs','niciun program'],
+noport:['da scegliere','not chosen','de ales'],annulla:['Annulla','Cancel','Anulează'],salva:['Salva','Save','Salvează'],chiudi:['Chiudi','Close','Închide'],elim:['Elimina radio','Delete radio','Șterge radio'],
+sicuro:['Conferma: elimina','Confirm: delete','Confirmă: șterge'],
+nome:['Nome','Name','Nume'],modello:['Modello (scrivi per cercare)','Model (type to search)','Model (scrie pentru căutare)'],pser:['Porta seriale della radio','Radio serial port','Portul serial al radioului'],
+scegli:['Scegli la porta…','Choose the port…','Alege portul…'],aggiorna:['Aggiorna','Refresh','Actualizează'],vel:['Velocità (baud)','Speed (baud)','Viteză (baud)'],velmax:['Massima del modello','Model maximum','Maximul modelului'],
+trova:['Trova velocità','Find speed','Găsește viteza'],provo:['Provo le velocità, fino a un minuto…','Trying speeds, up to one minute…','Încerc vitezele, până la un minut…'],
+trovata:['Radio trovata a {0} baud.','Radio found at {0} baud.','Radio găsit la {0} baud.'],nontrov:['La radio non risponde a nessuna velocità. Controlla che sia accesa, la porta e il modello.','The radio does not answer at any speed. Check that it is on, the port and the model.','Radioul nu răspunde la nicio viteză. Verifică dacă e pornit, portul și modelul.'],
+civ:['Indirizzo CI-V (solo Icom, vuoto = di serie)','CI-V address (Icom only, empty = default)','Adresă CI-V (doar Icom, gol = implicit)'],tcp:['Porta del server','Server port','Portul serverului'],
+auto:['Avvia quando apro l’app','Start when the app opens','Pornește la deschiderea aplicației'],lan:['Permetti il collegamento da altri computer della rete. Chiunque sia nella rete può comandare la radio, anche in trasmissione.','Allow connections from other computers on the network. Anyone on the network can control the radio, including transmit.','Permite conectarea altor calculatoare din rețea. Oricine din rețea poate comanda radioul, inclusiv emisia.'],
+linee:['Tieni spenti DTR e RTS (evita trasmissioni involontarie)','Keep DTR and RTS off (avoids unwanted transmit)','Ține DTR și RTS oprite (evită emisia nedorită)'],dett:['Registro dettagliato','Detailed log','Jurnal detaliat'],
+ling:['Lingua','Language','Limbă'],nomi:['Nominativo','Callsign','Indicativ'],perc:['Programma rigctld (vuoto = trovato da solo)','rigctld program (empty = found automatically)','Program rigctld (gol = găsit automat)'],
+incorso:['In uso: {0}','In use: {0}','În uz: {0}'],freqt:['Nuova frequenza in kHz','New frequency in kHz','Frecvență nouă în kHz'],vai:['Imposta','Set','Setează'],
+vuota:['Nessuna radio. Premi «Aggiungi radio».','No radios. Press “Add radio”.','Niciun radio. Apasă „Adaugă radio”.'],usata:['usata da {0}','used by {0}','folosit de {0}'],
+spento:['Server spento','Server off','Server oprit'],avvio:['Avvio…','Starting…','Pornire…'],
+no_rigctld:['Manca rigctld (Hamlib)|Installa WSJT-X in Applicazioni, oppure indica il programma in Setup.','rigctld (Hamlib) is missing|Install WSJT-X in Applications, or set the program in Setup.','Lipsește rigctld (Hamlib)|Instalează WSJT-X în Aplicații sau indică programul în Setup.'],
+no_porta:['Porta non scelta|Premi Modifica e scegli la porta seriale della radio.','No port chosen|Press Edit and choose the radio serial port.','Port neales|Apasă Modifică și alege portul serial al radioului.'],
+porta_assente:['Radio non collegata|Accendi la radio o collega il cavo USB: il server parte da solo.','Radio not connected|Turn the radio on or plug in the USB cable: the server starts by itself.','Radio neconectat|Pornește radioul sau conectează cablul USB: serverul pornește singur.'],
+porta_usata:['Porta occupata da {0}|Imposta {0} su Hamlib NET rigctl, o chiudilo: il server parte da solo.','Port in use by {0}|Set {0} to Hamlib NET rigctl, or close it: the server starts by itself.','Port ocupat de {0}|Setează {0} pe Hamlib NET rigctl sau închide-l: serverul pornește singur.'],
+tcp_usata:['Porta del server già usata da {0}|Chiudi {0} o cambia la porta del server in Modifica.','Server port already used by {0}|Close {0} or change the server port in Edit.','Portul serverului e folosit de {0}|Închide {0} sau schimbă portul în Modifică.'],
+non_parte:['rigctld non parte|{0}','rigctld does not start|{0}','rigctld nu pornește|{0}'],caduto:['Il server si è chiuso|Riprovo tra pochi secondi. I motivi sono nel Registro.','The server stopped|Retrying in a few seconds. See the Log for the reason.','Serverul s-a închis|Reîncerc în câteva secunde. Motivul este în Jurnal.'],
+radio_muta:['La radio non risponde|Controlla che sia accesa, la velocità e che la porta sia quella del CAT.','The radio does not answer|Check that it is on, the speed, and that the port is the CAT one.','Radioul nu răspunde|Verifică dacă e pornit, viteza și dacă portul este cel CAT.'],
+e_nome:['Scrivi un nome.','Enter a name.','Scrie un nume.'],e_modello:['Scegli un modello dall’elenco.','Choose a model from the list.','Alege un model din listă.'],e_tcp:['La porta del server va da 1024 a 65535.','The server port must be 1024 to 65535.','Portul serverului: 1024 - 65535.'],
+e_tcpdoppia:['Questa porta del server è già di un’altra radio.','Another radio already uses this server port.','Alt radio folosește deja acest port de server.'],e_portadoppia:['Questa porta seriale è già di un’altra radio.','Another radio already uses this serial port.','Alt radio folosește deja acest port serial.'],
+e_baud:['Velocità non valida.','Invalid speed.','Viteză nevalidă.'],e_civ:['L’indirizzo CI-V è di due cifre, per esempio 94.','The CI-V address has two digits, for example 94.','Adresa CI-V are două cifre, de exemplu 94.'],e_porta:['Scegli prima la porta seriale.','Choose the serial port first.','Alege mai întâi portul serial.'],
+e_freq:['Frequenza non valida.','Invalid frequency.','Frecvență nevalidă.'],e_tx:['La radio sta trasmettendo.','The radio is transmitting.','Radioul emite.'],e_rifiuto:['La radio ha rifiutato il comando.','The radio refused the command.','Radioul a refuzat comanda.'],
+e_spento:['La radio non è collegata.','The radio is not connected.','Radioul nu este conectat.'],e_rigctld:['Questo file non è un programma.','This file is not a program.','Acest fișier nu este un program.'],e_dati:['Operazione non riuscita.','Operation failed.','Operația a eșuat.'],
+morto:['Il motore non risponde. Chiudi e riapri l’app.','The engine is not responding. Quit and reopen the app.','Motorul nu răspunde. Închide și redeschide aplicația.'],
+config:['Il file delle impostazioni era rovinato: ho ripreso quelle iniziali.','The settings file was damaged: defaults restored.','Fișierul de setări era deteriorat: am revenit la cele inițiale.']};
+const t=(k,...a)=>(T[k]?T[k][L]:k).replace(/\{(\d)\}/g,(m,i)=>a[i]??'');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,b){const r=await fetch('/api/'+p,{method:b===undefined?'GET':'POST',headers:{'X-Chiave':K},body:b===undefined?undefined:JSON.stringify(b)});
+ const j=await r.json();if(!r.ok)throw Error(j.errore||'e_dati');return j}
+function scala(){const s=Math.min(innerWidth/1200,innerHeight/780);$('stage').style.transform=`scale(${s}) translate(-50%,-50%)`}
+addEventListener('resize',scala);scala();
+// cifre a 7 segmenti
+const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','-':'g',' ':''};
+const PG={a:'4,1 28,1 23,6 9,6',b:'29,2 29,27 27,29 24,26 24,7',c:'27,31 29,33 29,58 24,53 24,34',d:'9,54 23,54 28,59 4,59',e:'5,31 8,34 8,53 3,58 3,33',f:'3,2 8,7 8,26 5,29 3,27',g:'9,27.5 23,27.5 26,30 23,32.5 9,32.5 6,30'};
+function cifre(s){let x=0,o='';for(const c of s){if(c=='.'){o+=`<circle class="on" cx="${x+2}" cy="56" r="3.2"/>`;x+=10;continue}
+ for(const g in PG)o+=`<polygon class="${(SEG[c]||'').includes(g)?'on':''}" transform="translate(${x})" points="${PG[g]}"/>`;x+=36}
+ return `<svg viewBox="0 0 ${x} 60" aria-hidden="true"><g transform="skewX(-4) translate(3)">${o}</g></svg>`}
+function freqTxt(f){if(!f)return '--.---.---';const h=String(Math.round(f)).padStart(8,' ');return h.slice(0,-6)+'.'+h.slice(-6,-3)+'.'+h.slice(-3)}
+function strumento(s){const tx=s.tx,n=40,W=480;let q=null,v='';
+ if(tx&&s.po!=null){q=s.po;v='PO '+Math.round(s.po*100)+'%'}
+ else if(!tx&&s.s!=null){q=s.s<=0?Math.max(0,(s.s+54)/54*.6):Math.min(1,.6+s.s/60*.4);v=s.s>0?'S9+'+Math.round(s.s):'S'+Math.max(0,Math.round(9+s.s/6))}
+ let o='';for(let i=0;i<n;i++){const on=q!=null&&i/n<q;o+=`<rect x="${i*10}" y="0" width="7.5" height="16" rx="1" fill="${on?(i/n>=.6||tx?'#ff6a45':'#ffb23e'):'#ffb23e16'}"/>`}
+ const sc=tx?[[0,'0'],[.5,'50'],[1,'100%']]:[[1/9*.6,'1'],[3/9*.6,'3'],[5/9*.6,'5'],[7/9*.6,'7'],[.6,'9'],[.6+.4/3,'+20'],[.6+.8/3,'+40'],[1,'+60']];
+ for(const[a,b]of sc)o+=`<text x="${Math.min(a*400,392)}" y="36" text-anchor="middle" font-size="14" fill="#e0a352">${b}</text>`;
+ return `<svg viewBox="-6 0 ${W+6} 42">${o}<text x="479" y="14" text-anchor="end" font-size="16" font-weight="700" fill="#ffb23e">${v}</text></svg>`}
+const MODI=['LSB','USB','CW','CWR','PKTUSB','PKTLSB','RTTY','RTTYR','AM','FM'];
+const MN={PKTUSB:'DATA-U',PKTLSB:'DATA-L',CWR:'CW-R',RTTYR:'RTTY-R'};
+const indirizzo=r=>(r.lan&&ST.ip?ST.ip:'127.0.0.1')+':'+r.tcp;
+function lcd(r){const s=r.stato;
+ if(s.fase=='attivo'){const m=[...MODI];if(s.modo&&!m.includes(s.modo))m.unshift(s.modo);
+  return `<button class="fr" data-a="freq" title="${t('freqt')}">${cifre(freqTxt(s.freq))}<i>MHz</i></button>
+  <div class="info"><select data-a="modo" aria-label="Mode">${m.map(x=>`<option value="${esc(x)}"${x==s.modo?' selected':''}>${esc(MN[x]||x)}</option>`).join('')}</select>
+  <span>${s.banda>0?s.banda+' Hz':''}</span><span class="rt ${s.tx?'tx':''}">${s.tx?'TX':'RX'}</span></div><div class="mt">${strumento(s)}</div>`}
+ const [a,b]=t(s.motivo||s.fase,s.chi).split('|');
+ return `<div class="fr">${cifre('--.---.---')}</div><div class="msg">${esc(a)}${b?`<small>${esc(b)}</small>`:''}</div>`}
+const visto={};
+function disegna(){
+ $('call').textContent=ST.nominativo||'';
+ const l=$('lista');
+ if(!ST.radio.length){l.innerHTML=`<div class="vuota">${t('vuota')}</div>`;for(const k in visto)delete visto[k];return}
+ l.querySelector('.vuota')?.remove();
+ const ids=ST.radio.map(r=>r.id);
+ [...l.children].forEach(e=>{if(!ids.includes(e.dataset.id)){delete visto[e.dataset.id];e.remove()}});
+ for(const r of ST.radio){let e=l.querySelector(`[data-id="${r.id}"]`);
+  if(!e){e=document.createElement('section');e.dataset.id=r.id;l.append(e);
+   e.innerHTML=`<div class="capo"><i class="led"></i><div><h2></h2><p></p></div><button class="pw" data-a="pw"></button></div><div class="lcd"></div><dl class="righe"></dl><div class="piede"></div>`;visto[r.id]={}}
+  const v=visto[r.id],put=(k,sel,h)=>{if(v[k]!==h){v[k]=h;e.querySelector(sel).innerHTML=h}};
+  e.className='radio '+r.stato.fase;
+  put('n','h2',esc(r.nome));put('m','.capo p',esc(r.modNome));
+  put('p','.pw',t(r.acceso?'ferma':'avvia'));e.querySelector('.pw').classList.toggle('on',r.acceso);
+  if(!(document.activeElement?.dataset.a=='modo'&&e.contains(document.activeElement)))put('l','.lcd',lcd(r));
+  const c=r.stato.client||[];
+  put('r','.righe',`<dt>${t('indir')}</dt><dd class="addr">${indirizzo(r)}</dd><dt>${t('porta')}</dt><dd title="${esc(r.porta)}">${r.porta?esc(r.porta.replace('/dev/cu.','')):t('noport')}${r.baud?' · '+r.baud:''}</dd><dt>${t('coll')}</dt><dd>${c.length?esc(c.join(', ')):t('nessuno')}</dd>${ST.pc?.attivo?`<dt>${t('audiopc')}</dt><dd>${r.pc?esc(r.pc)+(r.pcTx?' · '+t('pcTx'):''):t('pcNo')}</dd>`:''}`);
+  put('b','.piede',`<button class="tool" data-a="mod">${t('mod')}</button><button class="tool" data-a="copia">${t('copia')}</button><button class="tool" data-a="reg">${t('reg')}</button>`)}
+}
+function testi(){document.documentElement.lang=LL[L];$('bT').textContent=t('avviaT');$('bF').textContent=t('fermaT');$('bN').textContent=t('nuova');$('bH').textContent=t('guida');$('bP').textContent=t('pcb');$('bS').textContent=t('setup');ver()}
+function ver(){const e=$('ver');e.className=PR&&!PR.percorso?'no':'';e.textContent=!PR?'':PR.percorso?(PR.hamlib||'rigctld'):t('no_rigctld').split('|')[0]}
+let ko=0;
+async function giro(){try{ST=await api('stato');ko=0;const n=Math.max(0,LL.indexOf(ST.lingua));if(n!=L||!$('bT').textContent){L=n;testi()}disegna();racconta()}
+ catch(e){if(++ko==4){const v=$('ver');v.className='no';v.textContent=t('morto')}if(ko>3)return setTimeout(giro,3000)}
+ setTimeout(giro,500)}
+async function programma(){PR=await api('programma');ver()}
+setInterval(()=>{$('utc').textContent=new Date().toISOString().slice(11,19)+' UTC'},500);
+// finestre
+let prima=null;
+function apri(h){prima=document.activeElement;$('dlg').innerHTML=h;$('veil').classList.add('show');$('dlg').querySelector('input,select,button')?.focus()}
+function chiudi(){clearInterval(logT);$('veil').classList.remove('show');prima?.focus?.()}
+const errore=(k,ok)=>{const e=$('err');if(e){e.textContent=k?t(k):'';e.className='err'+(ok?' bene':'')}};
+addEventListener('keydown',e=>{if(e.key=='Escape')chiudi()});
+$('veil').addEventListener('mousedown',e=>{if(e.target==$('veil'))chiudi()});
+const BAUD=[4800,9600,19200,38400,57600,115200];
+function opzPorte(sel){let v=PORTE.slice();if(sel&&!v.some(p=>p.dev==sel))v.unshift({dev:sel,nome:'',usa:''});
+ return `<option value="">${t('scegli')}</option>`+v.map(p=>`<option value="${esc(p.dev)}"${p.dev==sel?' selected':''}>${esc(p.dev.replace('/dev/cu.',''))}${p.nome?' · '+esc(p.nome):''}${p.usa&&!/^rigctld/.test(p.usa)?' ('+esc(t('usata',p.usa))+')':''}</option>`).join('')}
+async function finRadio(id){
+ const r=ST.radio.find(x=>x.id==id)||{id:'',nome:'',modello:0,modNome:'',porta:'',baud:0,civ:'',tcp:Math.max(4530,...ST.radio.map(x=>x.tcp))+2,auto:true,lineeOff:false};
+ if(!PR||!PR.modelli)await programma().catch(()=>{});
+ const mod=(PR&&PR.modelli)||[];
+ apri(`<h2>${id?esc(r.nome):t('nuova')}</h2><form id="f"><div class="gr">
+ <div><label for="nome">${t('nome')}</label><input id="nome" maxlength="24" value="${esc(r.nome)}"></div>
+ <div><label for="modello">${t('modello')}</label><input id="modello" list="ml" autocomplete="off" value="${esc(r.modNome)}"><datalist id="ml">${mod.map(m=>`<option value="${esc(m.nome)}">`).join('')}</datalist></div>
+ <div class="w2"><label for="porta">${t('pser')}</label><div class="row"><select id="porta">${opzPorte(r.porta)}</select><button type="button" class="tool" id="agg">${t('aggiorna')}</button></div></div>
+ <div class="w2"><label for="baud">${t('vel')}</label><div class="row"><select id="baud"><option value="0">${t('velmax')}</option>${BAUD.map(b=>`<option${b==r.baud?' selected':''}>${b}</option>`).join('')}</select><button type="button" class="tool" id="trova">${t('trova')}</button></div></div>
+ <div><label for="tcp">${t('tcp')}</label><input id="tcp" inputmode="numeric" value="${r.tcp}"></div>
+ <div><label for="civ">${t('civ')}</label><input id="civ" maxlength="4" value="${esc(r.civ)}"></div></div>
+ ${['auto','lineeOff','lan','dettagli'].map((k,i)=>`<label class="ck"><input type="checkbox" id="${k}"${r[k]?' checked':''}><span>${t(['auto','linee','lan','dett'][i])}</span></label>`).join('')}
+ <div class="err" id="err" role="status"></div>
+ <div class="fine">${id?`<button type="button" class="tool" id="del">${t('elim')}</button>`:''}<span class="sp"></span><button type="button" class="tool" id="ann">${t('annulla')}</button><button class="tool go">${t('salva')}</button></div></form>`);
+ const leggi=()=>{const n=$('modello').value.trim(),m=mod.find(x=>x.nome.toLowerCase()==n.toLowerCase());
+  return {id:r.id,nome:$('nome').value,modello:m?m.n:(n==r.modNome?r.modello:0),modNome:m?m.nome:n,porta:$('porta').value,baud:+$('baud').value,civ:$('civ').value.trim(),tcp:parseInt($('tcp').value)||0,auto:$('auto').checked,lineeOff:$('lineeOff').checked,lan:$('lan').checked,dettagli:$('dettagli').checked}};
+ const porte=async()=>{const v=$('porta').value;PORTE=await api('porte');if($('porta'))$('porta').innerHTML=opzPorte(v)};
+ $('agg').onclick=()=>porte().catch(e=>errore(e.message));$('agg').onclick();
+ $('trova').onclick=async()=>{const n=leggi();if(!n.modello)return errore('e_modello');if(!n.porta)return errore('e_porta');
+  const f=$('f');f.querySelectorAll('button').forEach(b=>b.disabled=b.id!='ann');errore('provo',1);
+  try{const x=await api('prova',n);if($('f')==f){if(x.chi){errore();$('err').textContent=t('porta_usata',x.chi).split('|')[0]}else if(x.baud){$('baud').value=x.baud;$('err').textContent=t('trovata',x.baud);$('err').className='err bene'}else errore('nontrov')}}
+  catch(e){errore(e.message)}f.querySelectorAll('button').forEach(b=>b.disabled=false)};
+ $('ann').onclick=chiudi;
+ if(id)$('del').onclick=async e=>{const b=e.currentTarget;if(!b.classList.contains('go')){b.classList.add('go');b.textContent=t('sicuro');return}
+  try{await api('elimina?id='+id,{});chiudi()}catch(x){errore(x.message)}};
+ $('f').onsubmit=async e=>{e.preventDefault();try{await api('radio',leggi());chiudi()}catch(x){errore(x.message)}};
+}
+async function finPC(){let A={schede:[],abbinate:{}},er='';try{A=await api('audio')}catch(e){er=e.message}
+ const p=ST.pc,op=(k,v)=>{const l=A.schede.filter(s=>s[k]);if(v&&!l.some(s=>s.id==v))l.unshift({id:v,nome:v});
+  return `<option value="">${t('pcNoA')}</option>`+l.map(s=>{const z=(s.id.match(/:([0-9a-f]{5,8}):/i)||[])[1],dup=l.filter(q=>q.nome==s.nome).length>1;return `<option value="${esc(s.id)}"${s.id==v?' selected':''}>${esc(s.nome)}${dup&&z?' ('+esc(z)+')':''}</option>`}).join('')};
+ apri(`<h2>${t('pcT')}</h2><form id="f"><label class="ck"><input type="checkbox" id="att"${p.attivo?' checked':''}><span>${t('pcOn')}</span></label>
+ <div class="gr"><div><label>${t('pcInd')}</label><p class="addr" style="font-size:22px">${esc(ST.ip||'127.0.0.1')}</p></div>
+ <div><label>${t('pcCod')}</label><div class="row"><p class="addr" id="cod" style="font-size:22px;letter-spacing:4px;flex:1">${esc(p.codice)}</p><button type="button" class="tool" id="nc">${t('pcNuovo')}</button></div></div>
+ ${ST.radio.map(r=>{const s=A.abbinate[r.id]||{};return `<div><label for="i_${r.id}">${esc(t('pcIn',r.nome))}</label><select id="i_${r.id}">${op('ingresso',r.audioIn||s.in)}</select></div><div><label for="o_${r.id}">${esc(t('pcOut',r.nome))}</label><select id="o_${r.id}">${op('uscita',r.audioOut||s.out)}</select></div>`}).join('')}</div>
+ <p>${t('pcAiuto')}</p>${ST.pcPorta&&ST.pcChi?`<p>${esc(t('pcAltra',ST.pcPorta,ST.pcChi))}</p>`:''}<div class="err" id="err" role="status">${esc(er||(ST.pcErrore?t(ST.pcErrore):''))}</div>
+ <div class="fine"><span class="sp"></span><button type="button" class="tool" id="ann">${t('annulla')}</button><button class="tool go">${t('salva')}</button></div></form>`);
+ const manda=n=>api('pc',{Attivo:$('att').checked,NuovoCodice:n,Audio:Object.fromEntries(ST.radio.filter(r=>$('i_'+r.id)).map(r=>[r.id,[$('i_'+r.id).value,$('o_'+r.id).value]]))});
+ $('ann').onclick=chiudi;$('nc').onclick=async()=>{try{await manda(true);$('cod').textContent=(await api('stato')).pc.codice}catch(x){errore(x.message)}};
+ $('f').onsubmit=async e=>{e.preventDefault();try{await manda(false);chiudi()}catch(x){errore(x.message)}}}
+function finSetup(){apri(`<h2>${t('setup')}</h2><form id="f"><div class="gr"><div${UN?' hidden':''}><label for="ling">${t('ling')}</label><select id="ling">${['Italiano','English','Română'].map((x,i)=>`<option value="${LL[i]}"${i==L?' selected':''}>${x}</option>`).join('')}</select></div>
+ <div${UN?' hidden':''}><label for="nom">${t('nomi')}</label><input id="nom" maxlength="12" value="${esc(ST.nominativo)}"></div>
+ <div class="w2"><label for="perc">${t('perc')}</label><input id="perc" value="${esc(PR?.scelto)}"><p>${PR?.percorso?esc(t('incorso',PR.percorso)):''}</p></div></div>
+ <div class="err" id="err" role="status"></div><div class="fine"><span class="sig">v${ST.versione}</span><span class="sp"></span><button type="button" class="tool" id="ann">${t('annulla')}</button><button class="tool go">${t('salva')}</button></div></form>`);
+ $('ann').onclick=chiudi;$('f').onsubmit=async e=>{e.preventDefault();try{await api('setup',{Lingua:$('ling').value,Nominativo:$('nom').value,Rigctld:$('perc').value});await programma();chiudi()}catch(x){errore(x.message)}}}
+const GUIDA=[
+['Una radio, più programmi','Solo questo server apre la porta USB della radio. Negli altri programmi, al posto della porta USB, scegli la radio <b>Hamlib NET rigctl</b> e scrivi l’indirizzo del server.','In Radio prefs scegli come tipo di porta «Hamlib NET rigctl», scrivi l’indirizzo e scegli «Hamlib NET rigctl» anche nell’elenco Radio.','In Settings, Radio: Rig «Hamlib NET rigctl», Network Server l’indirizzo qui sopra, PTT «CAT».','Nelle impostazioni Radio scegli rigctld (Hamlib) e scrivi l’indirizzo.'],
+['One radio, many programs','Only this server opens the radio USB port. In the other programs, instead of the USB port, choose the radio <b>Hamlib NET rigctl</b> and enter the server address.','In Radio prefs set the port type to “Hamlib NET rigctl”, enter the address, and choose “Hamlib NET rigctl” in the Radio popup too.','In Settings, Radio: Rig “Hamlib NET rigctl”, Network Server the address above, PTT “CAT”.','In the Radio settings choose rigctld (Hamlib) and enter the address.'],
+['Un radio, mai multe programe','Doar acest server deschide portul USB al radioului. În celelalte programe, în locul portului USB, alege radioul <b>Hamlib NET rigctl</b> și scrie adresa serverului.','În Radio prefs alege tipul de port „Hamlib NET rigctl”, scrie adresa și alege „Hamlib NET rigctl” și în lista Radio.','În Settings, Radio: Rig „Hamlib NET rigctl”, Network Server adresa de mai sus, PTT „CAT”.','În setările Radio alege rigctld (Hamlib) și scrie adresa.']];
+function finGuida(){const g=GUIDA[L];apri(`<h2>${g[0]}</h2><p>${g[1]}</p>${ST.radio.map(r=>`<p><b>${esc(r.nome)}</b> &nbsp;<span class="addr">${indirizzo(r)}</span></p>`).join('')}
+ <h3>MacLoggerDX</h3><p>${g[2]}</p><h3>WSJT-X, JTDX</h3><p>${g[3]}</p><h3>CW DECODER CONTEST</h3><p>${g[4]}</p><div class="fine"><span class="sp"></span><button class="tool go" onclick="chiudi()">${t('chiudi')}</button></div>`)}
+let logT;
+function finLog(id){const r=ST.radio.find(x=>x.id==id);apri(`<h2>${t('reg')} · ${esc(r.nome)}</h2><div id="logt" tabindex="0"></div><div class="fine"><button class="tool" id="cp">${t('copia').split(' ')[0]}</button><span class="sp"></span><button class="tool go" onclick="chiudi()">${t('chiudi')}</button></div>`);
+ const f=async()=>{try{const v=await api('log?id='+id),e=$('logt');if(!e)return;const giu=e.scrollTop+e.clientHeight>e.scrollHeight-30,x=v.join('\n');if(e.textContent!=x&&!String(getSelection())){e.textContent=x;if(giu)e.scrollTop=e.scrollHeight}}catch{}};
+ f().then(()=>{$('logt').scrollTop=1e9});logT=setInterval(f,1000);$('cp').onclick=e=>copia($('logt').textContent,e.currentTarget)}
+function finFreq(r){apri(`<h2>${esc(r.nome)}</h2><form id="f"><label for="khz">${t('freqt')}</label><input id="khz" inputmode="decimal" value="${(r.stato.freq/1000).toFixed(3)}"><div class="err" id="err" role="status"></div><div class="fine"><span class="sp"></span><button type="button" class="tool" id="ann">${t('annulla')}</button><button class="tool go">${t('vai')}</button></div></form>`);
+ $('khz').select();$('ann').onclick=chiudi;$('f').onsubmit=async e=>{e.preventDefault();const s=$('khz').value.trim().replace(',','.');if(!/^\d+(\.\d+)?$/.test(s))return errore('e_freq');
+ try{await api('comando',{ID:r.id,Freq:Math.round(s*1000)});chiudi()}catch(x){errore(x.message)}}}
+function copia(s,b){const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove();const v=b.textContent;b.textContent=t('copiato');setTimeout(()=>{b.textContent=v},1200)}
+$('lista').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.radio').dataset.id,r=ST.radio.find(x=>x.id==id);
+ switch(b.dataset.a){case'pw':b.disabled=true;await api((r.acceso?'ferma':'avvia')+'?id='+id,{}).catch(()=>{});b.disabled=false;break;
+ case'mod':finRadio(id);break;case'reg':finLog(id);break;case'copia':copia(indirizzo(r),b);break;case'freq':finFreq(r)}});
+$('lista').addEventListener('change',async e=>{if(e.target.dataset.a!='modo')return;const id=e.target.closest('.radio').dataset.id;const m=e.target.value;e.target.blur();
+ try{await api('comando',{ID:id,Modo:m})}catch(x){apri(`<h2>${t(x.message)}</h2><div class="fine"><span class="sp"></span><button class="tool go" onclick="chiudi()">${t('chiudi')}</button></div>`)}delete visto[id].l});
+$('bT').onclick=()=>api('avvia',{});$('bF').onclick=()=>api('ferma',{});$('bN').onclick=()=>finRadio('');$('bH').onclick=finGuida;$('bP').onclick=finPC;$('bS').onclick=finSetup;
+function openCoffee(){const h=window.webkit?.messageHandlers?.apri;h?h.postMessage('https://ko-fi.com/iu6cws'):window.open('https://ko-fi.com/iu6cws')}
+$('bC').onclick=openCoffee;
+// dentro Avvio Stazione: lingua e nominativo arrivano da lì
+const UN=new URLSearchParams(location.search).get('unita'),dì=o=>window.webkit?.messageHandlers?.iu?.postMessage(o);
+if(UN){$('bC').hidden=true;$('bA').hidden=false;$('bA').textContent='◀ App';$('bA').onclick=()=>dì({cmd:'pannello'});$('titolo').textContent='Radio';
+ $('bT').parentNode.prepend($('bA'))}
+let prec='';
+function racconta(){if(!UN)return;const l=ST.radio.map(r=>({nome:r.nome,on:r.stato.fase=='attivo',acceso:r.acceso,freq:r.stato.freq,tx:r.stato.tx})),s=JSON.stringify(l);if(s!=prec){prec=s;dì({cmd:'radioStato',radio:l})}}
+window.IURadio={async profilo(p){if(!PR)await programma();const s=await api('stato');if(s.lingua!=p.lingua||s.nominativo!=p.nominativo)await api('setup',{Lingua:p.lingua,Nominativo:p.nominativo,Rigctld:PR.scelto||''})}};
+dì({cmd:'radioPronta'});
+giro();programma().then(()=>{if(ST.avviso)apri(`<p>${t(ST.avviso)}</p><div class="fine"><button class="tool go" onclick="chiudi()">${t('chiudi')}</button></div>`)}).catch(()=>{});
+</script></body></html>
