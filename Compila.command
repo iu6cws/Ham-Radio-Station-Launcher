@@ -5,15 +5,14 @@
 # Per il pacchetto da pubblicare:  bash Compila.command release
 set -euo pipefail
 cd "$(dirname "$0")"
-mkdir -p build Radio/motore Radio/Client-Windows
+mkdir -p build Radio/motore
 exec > >(tee build/compila.log) 2>&1
 if ! xcrun --find swiftc >/dev/null 2>&1; then
   echo "Manca il compilatore. Esegui prima:  xcode-select --install"; exit 1
 fi
 if [ "${1:-}" = "motore" ] || [ ! -f Radio/motore/rigctl-motore ]; then
   if ! command -v go >/dev/null 2>&1; then echo "Per compilare il motore serve Go: https://go.dev/dl/"; exit 1; fi
-  (cd Radio/motore-go && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../motore/rigctl-motore .
-   CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H windowsgui" -o "../Client-Windows/Rigctl Client IU6CWS.exe" ./pc)
+  (cd Radio/motore-go && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../motore/rigctl-motore .)
 fi
 NOME="Avvio Stazione IU6CWS.app"
 RELEASE="${1:-}"

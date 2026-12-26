@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><title>Rigctl Client IU6CWS</title>
+<html lang="it"><head><meta charset="utf-8"><title>Radio</title>
 <style>
 :root{--amber:#ffb23e;--cream:#f3ead7;--label:#b9bcc0;--green:#5dff8f;--red:#ff5a45;--din:Bahnschrift,"DIN Alternate","Segoe UI","Liberation Sans",sans-serif;--mono:Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -35,7 +35,13 @@ header h1{font-size:24px;line-height:28px;flex:1;min-width:0;white-space:nowrap;
 #digi{flex:1 0 130px;border-radius:14px;padding:16px 18px;background:#1c1f22;box-shadow:inset 0 2px 5px #000}
 #digi b{color:var(--amber);font-family:var(--mono);user-select:text;-webkit-user-select:text}#digi p{margin-bottom:8px}
 #digi table{border-spacing:0 5px}#digi td:first-child{color:var(--label);padding-right:16px}
-footer{flex:none;font-size:13px;line-height:16px;color:#a3a7ab;text-align:center}
+footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;line-height:16px;color:#a3a7ab;padding-bottom:5px}
+.call{flex:none;font-weight:700;font-size:44px;line-height:48px;letter-spacing:2px;margin-right:10px;background:linear-gradient(180deg,#fffdf6 0,#f2e6cc 34%,#c49d5d 50%,#f6e6c4 54%,#fff6e2 78%,#cfae78 100%);-webkit-background-clip:text;background-clip:text;color:#0000}
+@media(min-width:700px){
+#rig{display:grid;grid-template:auto auto 1fr auto auto/minmax(0,1.3fr) minmax(0,1fr);gap:18px 24px;padding:24px 30px}
+header,footer{grid-column:1/-1}.lcd{grid-column:1;grid-row:2/4}.liv{grid-column:1;grid-row:4}.uso{grid-column:2;grid-row:2;align-self:start}#ptt,#digi{grid-column:2;grid-row:3/5}#ptt{min-height:200px}
+.lcd{min-height:250px;padding:24px 26px;display:flex;flex-direction:column;justify-content:center}.fr{height:auto}.fr svg{height:auto;flex:1;min-width:0;max-width:none}#digi{overflow:auto;min-height:0}.info{margin-top:22px;font-size:20px}.bar{height:18px}}
+@media(min-width:700px) and (max-width:900px){#digi{font-size:14px;line-height:18px;padding:12px 14px}#digi table{border-spacing:0 3px}#digi td:first-child{padding-right:8px;white-space:nowrap}#digi b{font-family:var(--din)}}
 .veil{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px}.veil.show{display:flex}
 .dlg{width:100%;max-width:520px;max-height:100%;overflow:auto;border-radius:16px;padding:20px 22px;background:linear-gradient(170deg,#43484e,#2a2d31);box-shadow:inset 0 1.5px 0 #ffffff60,0 20px 50px #000}
 .dlg h2{font-size:21px;margin-bottom:4px}.dlg label{display:block;font-size:15px;color:#cfd2d5;margin:10px 0 4px}
@@ -43,15 +49,15 @@ footer{flex:none;font-size:13px;line-height:16px;color:#a3a7ab;text-align:center
 .row{display:flex;gap:10px}.row .tool{flex:none}.due{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .fine{display:flex;gap:12px;justify-content:flex-end;margin-top:14px}.err{min-height:22px;margin-top:10px;color:#ff9d80}.err.bene{color:var(--green)}
 </style></head><body>
-<div id="rig"><header><i class="led"></i><h1 id="nome"></h1><button class="tool" id="bS"></button><button class="tool go" id="bC"></button></header>
+<div id="rig"><header><span class="call" id="call"></span><i class="led"></i><h1 id="nome"></h1><button class="tool" id="bS"></button><button class="tool go" id="bC"></button></header>
 <div class="lcd" id="lcd"></div>
 <div class="liv"><span id="l1"></span><div class="bar"><i id="b1"></i></div><span id="l2"></span><div class="bar"><i id="b2"></i></div></div>
 <div class="uso"><button id="uV"></button><button id="uD">WSJT-X</button></div>
 <button id="ptt"></button><div id="digi"></div>
-<footer>Rigctl Client <span id="ver"></span> · Made with AI Claude by IU6CWS</footer></div>
+<footer><button class="tool" id="bA">◀ App</button><span>Made with AI Claude by IU6CWS</span></footer></div>
 <div class="veil" id="veil"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <script>
-const K=new URLSearchParams(location.search).get('t'),$=i=>document.getElementById(i),LL=['it','en','ro'];let L=0,S=null;
+const $=i=>document.getElementById(i),LL=['it','en','ro'];let L=0,S=null;
 const T={
 setup:['Setup','Setup','Setup'],coll:['Collega','Connect','Conectează'],scoll:['Scollega','Disconnect','Deconectează'],
 ascolto:['Ascolto','Receive','Recepție'],mic:['Microfono','Microphone','Microfon'],dalpc:['Da WSJT-X','From WSJT-X','Din WSJT-X'],
@@ -59,7 +65,7 @@ voce:['Voce','Voice','Voce'],parla:['Tieni premuto per parlare','Hold to talk','
 inonda:['In trasmissione','On air','În emisie'],inonda2:['rilascia per ascoltare','release to listen','eliberează pentru a asculta'],
 nonc:['Non collegato|Premi Collega.','Not connected|Press Connect.','Neconectat|Apasă Conectează.'],primo:['Prima configurazione|Apri Setup e scrivi indirizzo e codice che vedi sul Mac, in «PC in rete».','First setup|Open Setup and enter the address and code shown on the Mac under “Network PC”.','Prima configurare|Deschide Setup și scrie adresa și codul afișate pe Mac, la „PC în rețea”.'],
 collego:['Mi collego…|','Connecting…|','Mă conectez…|'],
-e_mac:['Il Mac non risponde|Controlla che Rigctl Server sia aperto, con «PC in rete» attivo, e l’indirizzo.','The Mac does not answer|Check that Rigctl Server is open with “Network PC” on, and the address.','Mac-ul nu răspunde|Verifică dacă Rigctl Server e deschis, cu „PC în rețea” activ, și adresa.'],
+e_mac:['Il Mac non risponde|Controlla che Avvio Stazione sia aperta, con «PC in rete» attivo, e l’indirizzo.','The Mac does not answer|Check that Avvio Stazione is open with “Network PC” on, and the address.','Mac-ul nu răspunde|Verifică dacă Avvio Stazione e deschis, cu „PC în rețea” activ, și adresa.'],
 e_perso:['Collegamento perso|Riprovo da solo.','Connection lost|Retrying by itself.','Conexiune pierdută|Reîncerc singur.'],
 e_codice:['Codice sbagliato|Copia quello che vedi sul Mac, in «PC in rete».','Wrong code|Copy the one shown on the Mac under “Network PC”.','Cod greșit|Copiază-l pe cel afișat pe Mac, la „PC în rețea”.'],
 e_radio:['Radio non trovata|Scegli la radio in Setup.','Radio not found|Choose the radio in Setup.','Radio negăsit|Alege radioul în Setup.'],
@@ -67,26 +73,26 @@ e_occupata:['Radio già usata da un altro PC|','Radio already used by another PC
 e_audio:['Scheda audio non disponibile: {0}|Controllala in Setup e nei permessi microfono di Windows.','Audio device not available: {0}|Check it in Setup and in the Windows microphone permissions.','Placa audio indisponibilă: {0}|Verific-o în Setup și în permisiunile de microfon din Windows.'],
 e_cavo:['Manca il cavo audio virtuale|Installa VB-CABLE (vb-audio.com/Cable), riavvia il PC e riapri questa app.','Virtual audio cable missing|Install VB-CABLE (vb-audio.com/Cable), restart the PC and reopen this app.','Lipsește cablul audio virtual|Instalează VB-CABLE (vb-audio.com/Cable), repornește PC-ul și redeschide aplicația.'],
 e_cat:['Porta CAT occupata|Un altro programma del PC usa la stessa porta: chiudilo.','CAT port in use|Another program on this PC uses the same port: close it.','Port CAT ocupat|Alt program de pe PC folosește același port: închide-l.'],
-e_versione:['Versioni diverse|Aggiorna Rigctl Server e Rigctl Client.','Different versions|Update Rigctl Server and Rigctl Client.','Versiuni diferite|Actualizează Rigctl Server și Rigctl Client.'],e_dati:['Operazione non riuscita|','Operation failed|','Operația a eșuat|'],
+e_versione:['Versioni diverse|Aggiorna Avvio Stazione sul Mac e sul PC.','Different versions|Update Avvio Stazione on the Mac and on the PC.','Versiuni diferite|Actualizează Avvio Stazione pe Mac și pe PC.'],e_dati:['Operazione non riuscita|','Operation failed|','Operația a eșuat|'],
 muta:['Sul Mac la radio non è attiva.','The radio is not active on the Mac.','Radioul nu este activ pe Mac.'],no_audio:['Sul Mac scegli l’audio di questa radio in «PC in rete».','On the Mac choose the audio of this radio under “Network PC”.','Pe Mac alege sunetul acestui radio la „PC în rețea”.'],
 audio_errore:['Il Mac non riesce ad aprire l’audio della radio: vedi il Registro.','The Mac cannot open the radio audio: see the Log.','Mac-ul nu poate deschide sunetul radioului: vezi Jurnalul.'],
-audio_muto:['Dalla radio arriva solo silenzio. Sul Mac controlla Privacy, Microfono, Rigctl Server.','Only silence comes from the radio. On the Mac check Privacy, Microphone, Rigctl Server.','De la radio vine doar liniște. Pe Mac verifică Confidențialitate, Microfon, Rigctl Server.'],
+audio_muto:['Dalla radio arriva solo silenzio. Sul Mac controlla Privacy, Microfono, Avvio Stazione.','Only silence comes from the radio. On the Mac check Privacy, Microphone, Avvio Stazione.','De la radio vine doar liniște. Pe Mac verifică Confidențialitate, Microfon, Avvio Stazione.'],
 altri:['Sta trasmettendo un altro programma.','Another program is transmitting.','Alt program emite.'],
-ling:['Lingua','Language','Limbă'],mac:['Indirizzo del Mac','Mac address','Adresa Mac'],cerca:['Cerca','Find','Caută'],cod:['Codice','Code','Cod'],leggi:['Leggi radio','Read radios','Citește radiourile'],radio:['Radio','Radio','Radio'],
+mac:['Indirizzo del Mac','Mac address','Adresa Mac'],cerca:['Cerca','Find','Caută'],cod:['Codice','Code','Cod'],leggi:['Leggi radio','Read radios','Citește radiourile'],radio:['Radio','Radio','Radio'],
 vin:['Voce: microfono','Voice: microphone','Voce: microfon'],vout:['Voce: altoparlanti','Voice: speakers','Voce: difuzoare'],din:['WSJT-X: dal cavo','WSJT-X: from cable','WSJT-X: din cablu'],dout:['WSJT-X: verso il cavo','WSJT-X: to cable','WSJT-X: spre cablu'],
 pred:['Quello di Windows','Windows default','Implicit Windows'],nes:['da scegliere','not chosen','de ales'],annulla:['Annulla','Cancel','Anulează'],salva:['Salva','Save','Salvează'],
 cercando:['Cerco il Mac nella rete…','Looking for the Mac…','Caut Mac-ul în rețea…'],nontrov:['Nessun Mac trovato: scrivi l’indirizzo.','No Mac found: enter the address.','Niciun Mac găsit: scrie adresa.'],lette:['Collegamento riuscito.','Connection successful.','Conectare reușită.'],
 scegli:['Scegli la radio.','Choose the radio.','Alege radioul.'],khz:['Nuova frequenza in kHz','New frequency in kHz','Frecvență nouă în kHz'],vai:['Imposta','Set','Setează'],
 dg:['In WSJT-X imposta:','In WSJT-X set:','În WSJT-X setează:']};
 const t=(k,...a)=>(T[k]?T[k][L]:k).replace(/\{(\d)\}/g,(m,i)=>a[i]??''),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function api(p,b){const r=await fetch('/api/'+p,{method:b===undefined?'GET':'POST',headers:{'X-Chiave':K},body:b===undefined?undefined:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw Error(j.errore||'e_dati');return j}
+async function api(p,b){const r=await fetch('/radio/api/'+p,{method:b===undefined?'GET':'POST',body:b===undefined?undefined:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw Error(j.errore||'e_dati');return j}
 const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','-':'g',' ':''},PG={a:'4,1 28,1 23,6 9,6',b:'29,2 29,27 27,29 24,26 24,7',c:'27,31 29,33 29,58 24,53 24,34',d:'9,54 23,54 28,59 4,59',e:'5,31 8,34 8,53 3,58 3,33',f:'3,2 8,7 8,26 5,29 3,27',g:'9,27.5 23,27.5 26,30 23,32.5 9,32.5 6,30'};
 function cifre(s){let x=0,o='';for(const c of s){if(c=='.'){o+=`<circle class="on" cx="${x+2}" cy="56" r="3.2"/>`;x+=10;continue}for(const g in PG)o+=`<polygon class="${(SEG[c]||'').includes(g)?'on':''}" transform="translate(${x})" points="${PG[g]}"/>`;x+=36}return `<svg viewBox="0 0 ${x} 60" aria-hidden="true"><g transform="skewX(-4) translate(3)">${o}</g></svg>`}
 const freq=f=>{if(!f)return '--.---.---';const h=String(Math.round(f)).padStart(8,' ');return h.slice(0,-6)+'.'+h.slice(-6,-3)+'.'+h.slice(-3)};
 const MODI=['LSB','USB','CW','CWR','PKTUSB','PKTLSB','RTTY','AM','FM'],MN={PKTUSB:'DATA-U',PKTLSB:'DATA-L',CWR:'CW-R'};
 const put=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
 function disegna(){const c=S.config,r=S.radio,at=S.fase=='attivo'&&r;
- $('rig').className=S.fase;put($('nome'),esc(S.nome||'Rigctl Client'));$('ver').textContent=S.versione;
+ $('rig').className=S.fase;put($('nome'),esc(S.nome||'Radio'));$('call').textContent=S.nominativo;
  $('bS').textContent=t('setup');$('bC').textContent=t(S.fase=='spento'?'coll':'scoll');$('bC').disabled=!c.radio;
  const digi=c.uso=='digi';$('uV').textContent=t('voce');$('uV').setAttribute('aria-pressed',!digi);$('uD').setAttribute('aria-pressed',digi);
  $('l1').textContent=t('ascolto');$('l2').textContent=t(digi?'dalpc':'mic');
@@ -100,7 +106,7 @@ function disegna(){const c=S.config,r=S.radio,at=S.fase=='attivo'&&r;
  $('ptt').disabled=!at||r.fase!='attivo'||!!r.avviso||(r.tx&&!r.mio&&!S.ptt);$('ptt').classList.toggle('su',S.ptt||su);
  put($('ptt'),(S.ptt||su)?`${t('inonda')}<small>${t('inonda2')}</small>`:`${t('parla')}<small>${t('parla2')}</small>`);
  put($('digi'),`<p>${t('dg')}</p><table>${[['Rig','Hamlib NET rigctl'],['Network Server',S.cat||'-'],['PTT Method','CAT'],['Mode','Data/Pkt'],['Audio Input','CABLE Output'],['Audio Output','CABLE Input']].map(x=>`<tr><td>${x[0]}</td><td><b>${esc(x[1])}</b></td></tr>`).join('')}</table>`)}
-async function giro(){try{S=await api('stato');L=Math.max(0,LL.indexOf(S.config.lingua));document.documentElement.lang=LL[L];disegna()}catch{}setTimeout(giro,120)}
+async function giro(){try{S=await api('stato');L=Math.max(0,LL.indexOf(S.lingua));document.documentElement.lang=LL[L];disegna()}catch{}setTimeout(giro,120)}
 // PTT: rinnovato finché il tasto è premuto; se il pannello si blocca, il programma torna in ricezione
 let su=false,rin;
 function premi(){if(su||$('ptt').disabled||$('ptt').hidden||$('veil').classList.contains('show'))return;su=true;const m=()=>api('ptt',{Su:true}).catch(()=>{});m();rin=setInterval(m,300);disegna()}
@@ -121,7 +127,7 @@ function chiudi(){$('veil').classList.remove('show');$('dlg').innerHTML=''}
 async function setup(){const c=S.config,sk=await api('schede').catch(()=>[]);
  const op=(k,v,z)=>{const l=sk.filter(s=>s[k]);if(v&&!l.some(s=>s.id==v))l.unshift({id:v,nome:v});return `<option value="">${t(z)}</option>`+l.map(s=>`<option value="${esc(s.id)}"${s.id==v?' selected':''}>${esc(s.nome)}</option>`).join('')};
  apri(`<h2>${t('setup')}</h2><form id="f"><label for="mac">${t('mac')}</label><div class="row"><input id="mac" placeholder="192.168.1.33" value="${esc(c.mac)}"><button type="button" class="tool" id="cer">${t('cerca')}</button></div>
- <div class="due"><div><label for="cod">${t('cod')}</label><input id="cod" inputmode="numeric" maxlength="6" value="${esc(c.codice)}"></div><div><label for="lin">${t('ling')}</label><select id="lin">${['Italiano','English','Română'].map((x,i)=>`<option value="${LL[i]}"${i==L?' selected':''}>${x}</option>`).join('')}</select></div></div>
+ <label for="cod">${t('cod')}</label><input id="cod" inputmode="numeric" maxlength="6" value="${esc(c.codice)}">
  <label for="rad">${t('radio')}</label><div class="row"><select id="rad">${c.radio?`<option value="${esc(c.radio)}">${esc(S.nome||c.radio)}</option>`:`<option value="">${t('nes')}</option>`}</select><button type="button" class="tool" id="leg">${t('leggi')}</button></div>
  <div class="due"><div><label for="vi">${t('vin')}</label><select id="vi">${op('ingresso',c.voceIn,'pred')}</select></div><div><label for="vo">${t('vout')}</label><select id="vo">${op('uscita',c.voceOut,'pred')}</select></div>
  <div><label for="di">${t('din')}</label><select id="di">${op('ingresso',c.digiIn,'nes')}</select></div><div><label for="do">${t('dout')}</label><select id="do">${op('uscita',c.digiOut,'nes')}</select></div></div>
@@ -131,6 +137,9 @@ async function setup(){const c=S.config,sk=await api('schede').catch(()=>[]);
  $('leg').onclick=leggi;$('cod').oninput=()=>{if($('cod').value.trim().length==6&&$('mac').value.trim())leggi()};
  $('cer').onclick=async()=>{er('cercando',1);$('cer').disabled=true;const v=await api('cerca').catch(()=>[]);if(!$('cer'))return;$('cer').disabled=false;if(v.length){$('mac').value=v[0];er('lette',1);$('err').textContent=v.join(', ');$('cod').focus()}else er('nontrov')};
  $('f').onsubmit=async e=>{e.preventDefault();if(!$('rad').value&&!(await leggi()))return;if(!$('rad').value)return er('scegli');const era=S.fase;
-  try{await api('config',{mac:$('mac').value,codice:$('cod').value,lingua:$('lin').value,radio:$('rad').value,voceIn:$('vi').value,voceOut:$('vo').value,digiIn:$('di').value,digiOut:$('do').value});if(era=='spento')await api('collega',{});chiudi()}catch(x){er(x.message)}}}
-$('bS').onclick=setup;giro();
+  try{await api('config',{mac:$('mac').value,codice:$('cod').value,radio:$('rad').value,voceIn:$('vi').value,voceOut:$('vo').value,digiIn:$('di').value,digiOut:$('do').value});if(era=='spento')await api('collega',{});chiudi()}catch(x){er(x.message)}}}
+$('bS').onclick=setup;
+// dentro Avvio Stazione: torna ai pulsanti; la radio resta collegata
+$('bA').onclick=()=>{lascia();chiudi();parent!==window&&parent.pannelloRadio(false)};
+giro();
 </script></body></html>

@@ -16,7 +16,7 @@ import (
 	"iu6cws/rigctlserver/rete"
 )
 
-// Ponte accoglie Rigctl Client (Windows): audio, stato, PTT a voce e tubo CAT per WSJT-X.
+// Ponte accoglie Avvio Stazione per Windows: audio, stato, PTT a voce e tubo CAT per WSJT-X.
 type Ponte struct {
 	app    *App
 	mu     sync.Mutex

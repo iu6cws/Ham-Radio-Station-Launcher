@@ -1,10 +1,12 @@
-AVVIO STAZIONE IU6CWS 1.3.0 per Windows 10 e 11 (64 bit)
+AVVIO STAZIONE IU6CWS 2.2.0 per Windows 10 e 11 (64 bit)
 
 Non serve installare: copia "Avvio Stazione IU6CWS.exe" dove vuoi e aprilo.
 
 Se al primo avvio Windows mostra "PC protetto da Windows", premi
 "Ulteriori informazioni" e poi "Esegui comunque": compare perché il
 programma non ha una firma digitale a pagamento.
+
+Al primo avvio si apre il Setup, vuoto: scrivi il tuo nominativo e i tuoi dati.
 
 Serve WebView2 di Microsoft, di solito già presente. Se manca, il programma
 propone di scaricarlo.
@@ -16,6 +18,14 @@ un indirizzo web.
 Modificare o togliere: clic destro sul pulsante. Setup: pulsante o Ctrl+virgola.
 Avvio automatico: in Setup accendi "Apri all'accensione del computer". Prima
 metti l'exe nella sua cartella definitiva.
+
+Radio: il pulsante Radio usa da questo PC la radio collegata al Mac, nella rete
+di casa. Sul Mac apri Avvio Stazione, Radio, "PC in rete" e copia indirizzo e
+codice nel Setup del pannello Radio. Per WSJT-X serve anche VB-CABLE
+(vb-audio.com/Cable), con i "miglioramenti audio" di Windows spenti.
+Questo pannello sostituisce il programma Rigctl Client: ne riprende le
+impostazioni e non vanno usati insieme. Comincia con poca potenza e controlla
+l'ALC.
 
 I dati sono in %APPDATA%\Avvio Stazione IU6CWS
 

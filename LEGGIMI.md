@@ -18,7 +18,7 @@ Hamlib ha una licenza sua (GPL/LGPL): nella release va sempre allegato anche `Ha
 - Lingua e nominativo si scelgono una volta sola, nel Setup.
 - Il pulsante rosso nasconde la finestra e i server restano attivi: clic sull'icona nel Dock per riaprirla. **Esci** (⌘Q) ferma tutto.
 - Sostituisce l'app Rigctl Server e usa le sue impostazioni (`~/Library/Application Support/Rigctl Server IU6CWS`). Le due app non vanno usate insieme.
-- Per usare le radio da un PC Windows: **PC in rete** sul Mac e `Radio/Client-Windows/Rigctl Client IU6CWS.exe` sul PC.
+- Per usare le radio da un PC Windows: **PC in rete** sul Mac e il pulsante **Radio** di Avvio Stazione sul PC (programma in `Windows/build`, si crea con `bash Windows/Compila.sh`). Sostituisce Rigctl Client.
 
 ## Aggiornamenti
 - L'app controlla le release su GitHub all'avvio e ogni 6 ore; a mano: menu Avvio Stazione > Cerca aggiornamenti.
@@ -41,7 +41,7 @@ Hamlib ha una licenza sua (GPL/LGPL): nella release va sempre allegato anche `Ha
 I pulsanti sono salvati in `~/Library/Application Support/Avvio Stazione IU6CWS/pulsanti.json`, i dati del Setup in `profilo.json` nella stessa cartella.
 
 ## Sorgenti delle radio
-`Radio/motore-go` contiene il motore, il pannello (`web/index.html`) e il client per Windows (`pc`). Dopo una modifica: `bash Compila.command motore` (serve Go).
+`Radio/motore-go` contiene il motore, il pannello (`web/index.html`) e il client per Windows (`cliente`). Dopo una modifica: `bash Compila.command motore` (serve Go).
 
 ## Prova del codice dei link
 `swiftc Sorgenti/Link.swift Sorgenti/Profilo.swift Test/main.swift -o /tmp/prova && /tmp/prova`

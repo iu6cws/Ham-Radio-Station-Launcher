@@ -1,4 +1,4 @@
-package main
+package cliente
 
 import (
 	"context"
@@ -16,7 +16,10 @@ import (
 )
 
 type Cliente struct {
-	file, chiave string
+	file         string
+	lingua       string
+	nominativo   string
+	prima        sync.Once
 	mu           sync.Mutex
 	cfg          Config
 	fase, errore string
@@ -26,7 +29,6 @@ type Cliente struct {
 	stop         context.CancelFunc
 	finito       chan struct{}
 	legame       atomic.Pointer[legame]
-	visto        atomic.Int64
 }
 
 // legame è un collegamento attivo con una radio del Mac.

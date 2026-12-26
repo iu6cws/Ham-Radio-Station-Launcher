@@ -1,4 +1,4 @@
-// Package rete: il dialogo tra Rigctl Server (Mac) e Rigctl Client (Windows).
+// Package rete: il dialogo tra Avvio Stazione sul Mac (server) e su Windows (client).
 //
 // Una sola porta TCP. Il server manda una riga JSON con un numero casuale, il client
 // risponde con la firma fatta col codice di collegamento e dice cosa vuole:
@@ -206,7 +206,7 @@ func Chiama(indirizzo, codice string, r Richiesta, attesa time.Duration) (*Filo,
 
 func NuovoSaluto() Saluto { return Saluto{programma, protocollo, Casuale(16)} }
 
-// EUnServer riconosce un Rigctl Server senza conoscerne il codice.
+// EUnServer riconosce Avvio Stazione sul Mac senza conoscerne il codice.
 func EUnServer(indirizzo string, attesa time.Duration) bool {
 	c, err := net.DialTimeout("tcp", indirizzo, attesa)
 	if err != nil {

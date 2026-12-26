@@ -1,12 +1,11 @@
-// Rigctl Client IU6CWS: usa da Windows, nella rete di casa, la radio collegata al Mac.
+// Package cliente: il pannello Radio di Avvio Stazione per Windows. Usa, nella rete di casa, la radio collegata al Mac.
 // Voce col microfono e il tasto PTT, oppure WSJT-X con un cavo audio virtuale.
-package main
+package cliente
 
 import (
 	"embed"
 	"encoding/json"
 	"errors"
-	"flag"
 	"fmt"
 	"net"
 	"net/http"
@@ -19,13 +18,10 @@ import (
 	"iu6cws/rigctlserver/rete"
 )
 
-const versione = "1.1.1"
-
 //go:embed web/index.html
 var web embed.FS
 
 type Config struct {
-	Lingua  string `json:"lingua"`
 	Mac     string `json:"mac"`
 	Codice  string `json:"codice"`
 	Radio   string `json:"radio"`
@@ -36,46 +32,55 @@ type Config struct {
 	DigiOut string `json:"digiOut"`
 }
 
-func fileConfig() string {
-	d, err := os.UserConfigDir()
-	if err != nil {
-		d = "."
-	}
-	return filepath.Join(d, "Rigctl Client IU6CWS", "config.json")
-}
-
-func main() {
-	addr := flag.String("addr", "127.0.0.1:0", "indirizzo del pannello")
-	file := flag.String("config", fileConfig(), "file delle impostazioni")
-	solo := flag.Bool("senza-finestra", false, "solo il pannello web")
-	flag.Parse()
-	c := &Cliente{file: *file, cfg: Config{Lingua: "it", Uso: "voce"}, chiave: rete.Casuale(16)}
-	if d, err := os.ReadFile(*file); err == nil {
-		json.Unmarshal(d, &c.cfg)
-	}
-	c.scegliCavi()
-	ln, err := net.Listen("tcp", *addr)
-	if err != nil {
-		avviso("Rigctl Client IU6CWS", err.Error())
-		os.Exit(1)
-	}
-	go (&http.Server{Handler: c.rotte(ln.Addr().String()), ReadHeaderTimeout: 5 * time.Second}).Serve(ln)
-	url := fmt.Sprintf("http://%s/?t=%s", ln.Addr(), c.chiave)
-	if c.cfg.Mac != "" && c.cfg.Codice != "" && c.cfg.Radio != "" {
-		c.avvia()
-	}
-	if *solo {
-		fmt.Println("READY " + url)
-		select {}
-	}
-	if !finestra("Rigctl Client IU6CWS", url, filepath.Dir(*file)) { // senza WebView2 si usa il browser
-		apriBrowser(url)
-		c.visto.Store(time.Now().Add(20 * time.Second).Unix())
-		for time.Now().Unix()-c.visto.Load() < 10 {
-			time.Sleep(time.Second)
+// Apri legge le impostazioni. La prima volta prende quelle del vecchio programma Rigctl Client.
+func Apri(file, vecchio string) *Cliente {
+	c := &Cliente{file: file, lingua: "en", cfg: Config{Uso: "voce"}}
+	for _, f := range []string{file, vecchio} {
+		if d, err := os.ReadFile(f); err == nil && json.Unmarshal(d, &c.cfg) == nil {
+			break
 		}
 	}
-	c.ferma()
+	return c
+}
+
+// Profilo passa al pannello la lingua e il nominativo scelti nel Setup di Avvio Stazione.
+func (c *Cliente) Profilo(lingua, nominativo string) {
+	c.mu.Lock()
+	c.lingua, c.nominativo = lingua, nominativo
+	c.mu.Unlock()
+}
+
+// Radio dice nome e frequenza della radio in uso, per il display del pannello App.
+func (c *Cliente) Radio() (nome string, freq int64, tx, attiva bool) {
+	if c.legame.Load() == nil {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.nome, c.radio.Freq, c.radio.TX, c.radio.Fase == "attivo"
+}
+
+// Chiudi scollega la radio; se il Mac non risponde non trattiene la chiusura del programma.
+func (c *Cliente) Chiudi() {
+	fatto := make(chan struct{})
+	go func() { c.ferma(); close(fatto) }()
+	select {
+	case <-fatto:
+	case <-time.After(1500 * time.Millisecond):
+	}
+}
+
+// entra: alla prima apertura del pannello si collega da solo, se e' gia' configurato.
+func (c *Cliente) entra() {
+	c.prima.Do(func() {
+		c.scegliCavi()
+		c.mu.Lock()
+		pronto := c.cfg.Mac != "" && c.cfg.Codice != "" && c.cfg.Radio != ""
+		c.mu.Unlock()
+		if pronto {
+			c.avvia()
+		}
+	})
 }
 
 // ---- impostazioni ----
@@ -103,13 +108,11 @@ func (c *Cliente) scegliCavi() {
 	}
 }
 
-func (c *Cliente) rotte(host string) http.Handler {
+// Rotte: la pagina e i suoi comandi, sotto /radio/. Le serve la finestra stessa, senza aprire porte di rete.
+func (c *Cliente) Rotte() http.Handler {
 	m := http.NewServeMux()
-	m.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Query().Get("t") != c.chiave {
-			http.Error(w, "chiave mancante", 403)
-			return
-		}
+	m.HandleFunc("GET /radio/pagina", func(w http.ResponseWriter, r *http.Request) {
+		c.entra()
 		d, _ := web.ReadFile("web/index.html")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
@@ -117,11 +120,6 @@ func (c *Cliente) rotte(host string) http.Handler {
 	})
 	api := func(p string, f func(d *json.Decoder) (any, error)) {
 		m.HandleFunc(p, func(w http.ResponseWriter, r *http.Request) {
-			if r.Header.Get("X-Chiave") != c.chiave || r.Host != host {
-				http.Error(w, "vietato", 403)
-				return
-			}
-			c.visto.Store(time.Now().Unix())
 			v, err := f(json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)))
 			w.Header().Set("Content-Type", "application/json")
 			if err != nil {
@@ -132,10 +130,10 @@ func (c *Cliente) rotte(host string) http.Handler {
 		})
 	}
 	ok := map[string]bool{"ok": true}
-	api("GET /api/stato", func(*json.Decoder) (any, error) { return c.vista(), nil })
-	api("GET /api/schede", func(*json.Decoder) (any, error) { c.scegliCavi(); return rete.Schede() })
-	api("GET /api/cerca", func(*json.Decoder) (any, error) { return cerca(), nil })
-	api("POST /api/radio", func(d *json.Decoder) (any, error) { // radio disponibili sul Mac
+	api("GET /radio/api/stato", func(*json.Decoder) (any, error) { return c.vista(), nil })
+	api("GET /radio/api/schede", func(*json.Decoder) (any, error) { c.scegliCavi(); return rete.Schede() })
+	api("GET /radio/api/cerca", func(*json.Decoder) (any, error) { return cerca(), nil })
+	api("POST /radio/api/radio", func(d *json.Decoder) (any, error) { // radio disponibili sul Mac
 		var n Config
 		if d.Decode(&n) != nil {
 			return nil, errors.New("e_dati")
@@ -147,7 +145,7 @@ func (c *Cliente) rotte(host string) http.Handler {
 		f.Close()
 		return a.Radio, nil
 	})
-	api("POST /api/config", func(d *json.Decoder) (any, error) {
+	api("POST /radio/api/config", func(d *json.Decoder) (any, error) {
 		c.mu.Lock()
 		n := c.cfg
 		c.mu.Unlock()
@@ -164,16 +162,15 @@ func (c *Cliente) rotte(host string) http.Handler {
 		err := c.salva()
 		acceso := c.stop != nil
 		c.mu.Unlock()
-		vecchia.Lingua = n.Lingua
 		if acceso && vecchia != n {
 			c.ferma()
 			c.avvia()
 		}
 		return ok, err
 	})
-	api("POST /api/collega", func(*json.Decoder) (any, error) { c.avvia(); return ok, nil })
-	api("POST /api/scollega", func(*json.Decoder) (any, error) { c.ferma(); return ok, nil })
-	api("POST /api/ptt", func(d *json.Decoder) (any, error) {
+	api("POST /radio/api/collega", func(*json.Decoder) (any, error) { c.avvia(); return ok, nil })
+	api("POST /radio/api/scollega", func(*json.Decoder) (any, error) { c.ferma(); return ok, nil })
+	api("POST /radio/api/ptt", func(d *json.Decoder) (any, error) {
 		var n struct{ Su bool }
 		if d.Decode(&n) != nil {
 			return nil, errors.New("e_dati")
@@ -181,7 +178,7 @@ func (c *Cliente) rotte(host string) http.Handler {
 		c.ptt(n.Su)
 		return ok, nil
 	})
-	api("POST /api/comando", func(d *json.Decoder) (any, error) {
+	api("POST /radio/api/comando", func(d *json.Decoder) (any, error) {
 		var n rete.Comando
 		if d.Decode(&n) != nil {
 			return nil, errors.New("e_dati")
@@ -196,7 +193,7 @@ func (c *Cliente) rotte(host string) http.Handler {
 
 func indirizzo(mac string) string { return rete.Trova(mac, 2*time.Second) }
 
-// cerca prova gli indirizzi della rete di casa e tiene quelli dove risponde Rigctl Server.
+// cerca prova gli indirizzi della rete di casa e tiene quelli dove risponde Avvio Stazione.
 func cerca() []string {
 	trovati := []string{}
 	var mu sync.Mutex
@@ -228,25 +225,26 @@ func cerca() []string {
 }
 
 type vista struct {
-	Config   Config          `json:"config"`
-	Fase     string          `json:"fase"` // spento, collego, attivo
-	Errore   string          `json:"errore"`
-	Dett     string          `json:"dettaglio"`
-	Radio    *rete.StatoRete `json:"radio"`
-	Nome     string          `json:"nome"`
-	Cat      string          `json:"cat"`
-	Cavo     bool            `json:"cavo"`
-	In       float64         `json:"in"`
-	Out      float64         `json:"out"`
-	PTT      bool            `json:"ptt"`
-	Versione string          `json:"versione"`
+	Config Config          `json:"config"`
+	Fase   string          `json:"fase"` // spento, collego, attivo
+	Errore string          `json:"errore"`
+	Dett   string          `json:"dettaglio"`
+	Radio  *rete.StatoRete `json:"radio"`
+	Nome   string          `json:"nome"`
+	Cat    string          `json:"cat"`
+	Cavo   bool            `json:"cavo"`
+	In     float64         `json:"in"`
+	Out    float64         `json:"out"`
+	PTT    bool            `json:"ptt"`
+	Lingua string          `json:"lingua"`
+	Nomin  string          `json:"nominativo"`
 }
 
 func (c *Cliente) vista() vista {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	v := vista{Config: c.cfg, Fase: c.fase, Errore: c.errore, Dett: c.dett, Nome: c.nome, Cat: c.cat,
-		Cavo: c.cfg.DigiIn != "" && c.cfg.DigiOut != "", Versione: versione}
+		Cavo: c.cfg.DigiIn != "" && c.cfg.DigiOut != "", Lingua: c.lingua, Nomin: c.nominativo}
 	if v.Fase == "" {
 		v.Fase = "spento"
 	}

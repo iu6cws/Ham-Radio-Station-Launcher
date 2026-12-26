@@ -44,5 +44,4 @@ These parts are not the author's work and keep their own licenses; the PolyForm 
   `rigctld` is a separate program, included in the Mac package together with libusb. License texts are in `Radio/hamlib` and in the app
   (`Contents/Resources/Hamlib`). The complete corresponding source code is published with each release as `Hamlib-4.7.2-libusb-1.0.27-sources.tar.gz`.
 - **purego** - Apache License 2.0 - https://github.com/ebitengine/purego
-- **go-webview2**, **go-winloader** (Rigctl Client for Windows) - MIT / ISC License - https://github.com/jchv
 - **Go standard library** - Copyright The Go Authors - BSD 3-Clause License

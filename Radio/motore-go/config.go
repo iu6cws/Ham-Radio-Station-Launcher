@@ -45,7 +45,7 @@ type Config struct {
 	PC         PC      `json:"pc"`
 }
 
-// PC è il collegamento con Rigctl Client per Windows.
+// PC è il collegamento con Avvio Stazione per Windows.
 type PC struct {
 	Attivo bool   `json:"attivo"`
 	Codice string `json:"codice"`

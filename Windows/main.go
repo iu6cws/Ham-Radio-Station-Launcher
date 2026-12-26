@@ -6,6 +6,8 @@ import (
 	"embed"
 	"io/fs"
 	"log"
+	"net/http"
+	"strings"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -39,9 +41,10 @@ func main() {
 		MinHeight:        510,
 		AlwaysOnTop:      a.fin.Pin,
 		BackgroundColour: options.NewRGB(23, 25, 28),
-		AssetServer:      &assetserver.Options{Assets: pagina},
+		AssetServer:      &assetserver.Options{Assets: pagina, Middleware: conRadio(a.radio.Rotte())},
 		OnStartup:        a.avvio,
 		OnBeforeClose:    a.chiusura,
+		OnShutdown:       a.spegni,
 		Bind:             []any{a},
 		DragAndDrop:      &options.DragAndDrop{EnableFileDrop: true},
 		SingleInstanceLock: &options.SingleInstanceLock{
@@ -56,6 +59,19 @@ func main() {
 	})
 	if err != nil {
 		log.Fatal(err)
+	}
+}
+
+// conRadio aggiunge alle pagine dell'app il pannello Radio.
+func conRadio(radio http.Handler) assetserver.Middleware {
+	return func(altro http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasPrefix(r.URL.Path, "/radio/") {
+				radio.ServeHTTP(w, r)
+				return
+			}
+			altro.ServeHTTP(w, r)
+		})
 	}
 }
 

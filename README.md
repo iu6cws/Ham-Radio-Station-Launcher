@@ -16,7 +16,7 @@
 - **Three languages** – Italian, English and Romanian.
 - **Open when the computer starts** and **Always on top** options.
 - **Radio panel (Mac)** – up to 5 radios, with one Hamlib `rigctld` server each, so MacLoggerDX, WSJT-X and other programs share the same CAT port. Frequency, mode, S-meter and connected programs at a glance.
-- **Radio from a Windows PC** – *Rigctl Client* brings audio, PTT and CAT of a radio to a PC on the home network, for voice or WSJT-X. Start with low power and check the ALC.
+- **Radio from a Windows PC** – the Radio panel of the Windows app brings audio, PTT and CAT of a radio connected to the Mac to a PC on the home network, for voice or WSJT-X. Start with low power and check the ALC.
 - **Automatic updates (Mac, from 2.2.0)** – checks the GitHub releases, notifies you, downloads the new version and installs it when you quit. Every download is verified (SHA-256, signature, version) and the option can be turned off in Setup.
 - **☕ Buy me a Coffee** button (Ko-fi) next to Setup.
 - **Private** – no accounts, no tracking (the Mac app only asks GitHub for the latest version): your keys and station data stay in small files on your computer.
@@ -34,7 +34,7 @@ From the [Releases](../../releases) page. The Radio panel needs version 2.0.0 or
   The app is not notarized. If macOS blocks it the first time, open *System Settings → Privacy & Security* and choose *Open Anyway* (or run `xattr -dr com.apple.quarantine "/Applications/Avvio Stazione IU6CWS.app"`).
 - **Windows 10/11 x64**: download `AvvioStazione-…-Windows-x64.zip`, unzip it and run `Avvio Stazione IU6CWS.exe`. No installation needed.
   SmartScreen may warn because the program is not signed: choose *More info → Run anyway*. It needs the Microsoft WebView2 runtime, normally already installed.
-- **Rigctl Client for Windows 10/11 x64** (use the Mac's radios from a PC): download `Rigctl-Client-IU6CWS-…-Windows-x64.zip` and run the program. On the Mac press **Radio → Network PC** to see the address and code. For WSJT-X you also need [VB-CABLE](https://vb-audio.com/Cable/); turn off Windows *Audio enhancements* on the CABLE devices, or the transmit audio may fade out.
+  To use the Mac's radios from the PC (Windows app 2.2.0 or later, it replaces *Rigctl Client*): on the Mac press **Radio → Network PC** to see the address and code, then on the PC press **Radio → Setup** and enter them. For WSJT-X you also need [VB-CABLE](https://vb-audio.com/Cable/); turn off Windows *Audio enhancements* on the CABLE devices, or the transmit audio may fade out.
 
 ## First steps
 
@@ -50,9 +50,9 @@ The Apple Command Line Tools (`xcode-select --install`) and [Go](https://go.dev/
 ```bash
 ./Compila.command
 ```
-The app is created in `build/`, ad-hoc signed and opened. The first build also creates *Rigctl Client* for Windows in `Radio/Client-Windows/`.
+The app is created in `build/`, ad-hoc signed and opened.
 
-**Security:** `rigctld` has no password. By default it only accepts programs on the same Mac; open it to the network only on a trusted home LAN. *Rigctl Client* uses a 6-digit code and does not need that option. Audio and commands are not encrypted: never expose these ports to the Internet.
+**Security:** `rigctld` has no password. By default it only accepts programs on the same Mac; open it to the network only on a trusted home LAN. The Windows app uses a 6-digit code and does not need that option. Audio and commands are not encrypted: never expose these ports to the Internet.
 
 ### Windows (cross-compiles from Mac, Linux or Windows with Git Bash)
 Needs a recent version of [Go](https://go.dev/dl/) (see `Windows/go.mod`).
@@ -68,7 +68,7 @@ The `.exe` is created in `Windows/build/`.
 | `Risorse/index.html` | The whole panel: graphics, knob, clock, Morse, languages (shared by both versions) |
 | `Sorgenti/` | macOS app in Swift: window, launching, icons, login item |
 | `Radio/hamlib/` | Licenses of Hamlib and libusb, included in the Mac package |
-| `Radio/motore-go/` | Radio engine in Go: `rigctld` servers, network audio, Windows client (`pc`) |
+| `Radio/motore-go/` | Radio engine in Go: `rigctld` servers, network audio, Radio panel for Windows (`cliente`) |
 | `Windows/` | Windows app in Go (Wails + WebView2) |
 | `Test/` | Tests for links, saved keys and station data |
 | `LEGGIMI.md` | Instructions in Italian |

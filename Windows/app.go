@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
+
+	"iu6cws/rigctlserver/cliente"
 )
 
 // App riceve i messaggi della pagina e le risponde, come main.swift sul Mac.
@@ -23,6 +25,7 @@ type App struct {
 	cartella string
 	icone    map[string]string
 	ultimo   string
+	radio    *cliente.Cliente
 }
 
 // Finestra: grandezza e "sempre in primo piano" ricordate tra un avvio e l'altro.
@@ -55,6 +58,8 @@ func nuovaApp() *App {
 	a := &App{cartella: c, icone: map[string]string{}, fin: Finestra{Larga: 1200, Alta: 830}}
 	a.arch = apriArchivio(filepath.Join(c, "pulsanti.json"))
 	a.prof = leggiProfilo(filepath.Join(c, "profilo.json"))
+	a.radio = cliente.Apri(filepath.Join(c, "radio-rete.json"), filepath.Join(base, "Rigctl Client IU6CWS", "config.json"))
+	a.radio.Profilo(a.prof.Lingua, a.prof.Nominativo)
 	if d, err := os.ReadFile(filepath.Join(c, "finestra.json")); err == nil {
 		f := a.fin
 		if json.Unmarshal(d, &f) == nil && f.Larga >= 720 && f.Alta >= 480 {
@@ -80,6 +85,7 @@ func (a *App) avvio(ctx context.Context) {
 		}
 	}
 	runtime.WindowCenter(ctx)
+	go a.guardaRadio()
 	go func() { // LED: controlla ogni due secondi quali programmi sono aperti
 		for {
 			select {
@@ -91,6 +97,28 @@ func (a *App) avvio(ctx context.Context) {
 		}
 	}()
 }
+
+// guardaRadio tiene aggiornata sul display del pannello App la frequenza della radio in rete.
+func (a *App) guardaRadio() {
+	prima := "[]"
+	for {
+		select {
+		case <-a.ctx.Done():
+			return
+		case <-time.After(700 * time.Millisecond):
+		}
+		l := []m{}
+		if nome, f, tx, on := a.radio.Radio(); on {
+			l = append(l, m{"nome": nome, "freq": f, "tx": tx, "on": true})
+		}
+		if s := js(l); s != prima {
+			prima = s
+			a.esegui("radio", l)
+		}
+	}
+}
+
+func (a *App) spegni(context.Context) { a.radio.Chiudi() }
 
 func (a *App) chiusura(ctx context.Context) bool {
 	if runtime.WindowIsNormal(ctx) {
@@ -217,6 +245,7 @@ func (a *App) Invia(testo string) {
 		a.mu.Lock()
 		a.prof = n
 		a.mu.Unlock()
+		a.radio.Profilo(n.Lingua, n.Nominativo)
 		runtime.WindowSetTitle(a.ctx, a.titolo())
 		var errAuto error
 		if o.Auto != autoAttivo() {
@@ -360,5 +389,5 @@ func (a *App) stato(forza bool) {
 		return
 	}
 	a.ultimo = firma
-	a.esegui("state", m{"slots": slot, "pin": a.fin.Pin, "profilo": a.prof, "auto": autoAttivo()})
+	a.esegui("state", m{"slots": slot, "pin": a.fin.Pin, "profilo": a.prof, "auto": autoAttivo(), "conRadio": true})
 }

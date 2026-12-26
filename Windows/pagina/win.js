@@ -8,7 +8,23 @@
     while (coda.length) f(coda.shift());
   };
   const invia = o => { coda.push(JSON.stringify(o)); vai(); };
-  window.iuHost = { postMessage: invia };
+  window.iuHost = { postMessage: o => o.cmd === 'radio' ? pannelloRadio(true) : invia(o) };
+
+  // Il pannello Radio copre quello delle app; quando si torna indietro la radio resta collegata.
+  let radio;
+  window.pannelloRadio = su => {
+    if (su && !radio) {
+      radio = document.createElement('iframe');
+      radio.src = 'radio/pagina';
+      radio.title = 'Radio';
+      radio.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#17191c';
+      radio.onload = () => radio.contentWindow.focus();
+      document.body.append(radio);
+    }
+    if (!radio) return;
+    radio.style.display = su ? '' : 'none';
+    if (su) radio.contentWindow.focus(); else { window.focus(); document.getElementById('radio').focus(); }
+  };
 
   addEventListener('DOMContentLoaded', () => {
     // Bahnschrift è il carattere DIN di Windows
